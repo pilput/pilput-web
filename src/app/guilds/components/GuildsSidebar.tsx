@@ -39,8 +39,10 @@ import { authStore } from "@/stores/userStore";
 import { logoutUser } from "@/utils/fetch";
 import { getProfilePicture } from "@/utils/getImage";
 import type { Guild, GuildChannel } from "@/types/guild";
+import { CreateGuildDialog } from "./CreateGuildDialog";
 import { GuildAvatar } from "./GuildAvatar";
 import { useGuildsShell } from "./GuildsShell";
+import { useCreateGuild } from "./useCreateGuild";
 
 const PANEL_WIDTH = "w-60";
 
@@ -185,8 +187,41 @@ function GuildRail() {
                   active={guild.slug === route.slug}
                 />
               )))}
+
+        {ready && isLoggedIn && <CreateGuildRailButton />}
       </nav>
     </TooltipProvider>
+  );
+}
+
+/** Opens the create-guild dialog from anywhere in the workspace. */
+function CreateGuildRailButton() {
+  const create = useCreateGuild();
+  return (
+    <div className="flex w-full shrink-0 justify-center">
+      <Tooltip>
+        <TooltipTrigger
+          render={
+            <button
+              type="button"
+              aria-label="Create a guild"
+              onClick={() => create.setOpen(true)}
+              className="flex size-10 cursor-pointer items-center justify-center rounded-xl border border-dashed border-sidebar-border text-muted-foreground transition-[border-radius,color,background-color] hover:rounded-lg hover:border-foreground/30 hover:bg-sidebar-accent hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sidebar-ring"
+            >
+              <Plus className="size-5" />
+            </button>
+          }
+        />
+        <TooltipContent side="right">Create a guild</TooltipContent>
+      </Tooltip>
+      <CreateGuildDialog
+        trigger={null}
+        open={create.open}
+        saving={create.saving}
+        onOpenChange={create.setOpen}
+        onSubmit={create.onSubmit}
+      />
+    </div>
   );
 }
 
@@ -532,7 +567,7 @@ function ChannelRow({
               <button
                 type="button"
                 aria-label={`Manage #${channel.name}`}
-                className="absolute right-1 top-1/2 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-muted-foreground opacity-0 hover:bg-sidebar-border hover:text-foreground focus-visible:opacity-100 group-hover/channel:opacity-100 data-open:opacity-100"
+                className="absolute right-1 top-1/2 flex size-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded text-muted-foreground opacity-0 hover:bg-sidebar-border hover:text-foreground focus-visible:opacity-100 group-hover/channel:opacity-100 data-open:opacity-100 pointer-coarse:opacity-100"
               />
             }
           >

@@ -7,22 +7,41 @@ import Link from "next/link";
 import { ArrowLeft, User as UserIcon, Shield, AlertTriangle, Loader2 } from "lucide-react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getToken } from "@/utils/Auth";
-import { apiClient } from "@/utils/fetch";
+import { apiClient, isHttpError } from "@/utils/fetch";
 import { ErrorHandlerAPI } from "@/utils/ErrorHandler";
 import { ErrorBoundary } from "@/components/error/ErrorBoundary";
 import Navigation from "@/components/header/Navbar";
 import Footer from "@/components/footer/Footer";
 import ProfileTab from "@/components/account/ProfileTab";
 import SecurityTab from "@/components/account/SecurityTab";
-import DangerZoneTab from "@/components/account/DangerZoneTab";
+import DangerZoneTab, { type DeleteRequestStatus } from "@/components/account/DangerZoneTab";
 import { User } from "@/types/user";
 import type { PasswordUpdateFormData } from "@/lib/validation";
+import { toast } from "sonner";
+
+function getDeleteRequestErrorMessage(error: unknown): string {
+  if (!isHttpError(error)) {
+    return "Network error. Please check your connection and try again.";
+  }
+  const message = (error.response.data as { message?: string } | undefined)?.message;
+  switch (error.response.status) {
+    case 429:
+      return message || "Too many requests. Please wait a few minutes before trying again.";
+    case 503:
+      return message || "We couldn't send the confirmation email right now. Please try again later.";
+    default:
+      return message || "Failed to send the confirmation email. Please try again.";
+  }
+}
 
 export default function AccountPage() {
   const [user, setUser] = React.useState<User | null>(null);
   const [loading, setLoading] = React.useState(true);
   const [profileLoading, setProfileLoading] = React.useState(false);
   const [passwordLoading, setPasswordLoading] = React.useState(false);
+  const [deleteRequestStatus, setDeleteRequestStatus] =
+    React.useState<DeleteRequestStatus>("idle");
+  const [deleteRequestError, setDeleteRequestError] = React.useState<string | null>(null);
 
   const router = useRouter();
   const token = getToken();
@@ -85,29 +104,37 @@ export default function AccountPage() {
   };
 
   const handleDeleteAccount = async () => {
+    if (deleteRequestStatus === "pending") {
+      return;
+    }
+
     if (
+      deleteRequestStatus !== "sent" &&
       !confirm(
-        "Are you sure you want to delete your account? This action cannot be undone.",
+        "Are you sure you want to delete your account? We will email you a confirmation link — your account is only deleted after you open it.",
       )
     ) {
       return;
     }
 
-    if (
-      !confirm(
-        "This will permanently delete all your data. Are you absolutely sure?",
-      )
-    ) {
-      return;
-    }
-
+    setDeleteRequestStatus("pending");
+    setDeleteRequestError(null);
     try {
-      await apiClient.delete("/api/auth/account", {
+      await apiClient.post("/api/auth/account/delete-request", undefined, {
         headers: { Authorization: `Bearer ${token}` },
       });
-      router.push("/");
+      setDeleteRequestStatus("sent");
+      toast.success("Confirmation link sent. Check your email.");
     } catch (error) {
-      ErrorHandlerAPI(error);
+      setDeleteRequestStatus("idle");
+      if (isHttpError(error) && error.response.status === 401) {
+        // Expired session: the shared handler clears tokens and redirects to login.
+        ErrorHandlerAPI(error);
+        return;
+      }
+      const message = getDeleteRequestErrorMessage(error);
+      setDeleteRequestError(message);
+      toast.error(message);
     }
   };
 
@@ -190,7 +217,12 @@ export default function AccountPage() {
                   </TabsContent>
 
                   <TabsContent value="danger" className="mt-0">
-                    <DangerZoneTab onDeleteAccount={handleDeleteAccount} />
+                    <DangerZoneTab
+                      email={user?.email}
+                      status={deleteRequestStatus}
+                      error={deleteRequestError}
+                      onDeleteAccount={handleDeleteAccount}
+                    />
                   </TabsContent>
                 </div>
               </div>

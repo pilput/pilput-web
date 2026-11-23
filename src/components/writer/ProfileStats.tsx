@@ -32,30 +32,36 @@ export default function ProfileStats({
 
   return (
     <>
-      <dl className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
+      <dl className="grid w-full grid-cols-3 divide-x divide-border/70 overflow-hidden rounded-2xl border border-border/70 bg-muted/40 sm:w-auto sm:min-w-105">
         {stats.map((stat) => {
           const clickable = stat.type !== null && stat.value > 0;
 
           const content = (
             <>
-              <dd className="text-base font-semibold tabular-nums text-foreground">
+              {/* dt comes first for screen readers; flex-col-reverse shows the number on top. */}
+              <dt className="text-xs font-medium text-muted-foreground">
+                {stat.label}
+              </dt>
+              <dd className="text-xl font-extrabold tabular-nums tracking-tight text-foreground sm:text-2xl">
                 {stat.value.toLocaleString()}
               </dd>
-              <dt className="text-sm text-muted-foreground">{stat.label}</dt>
             </>
           );
+
+          const cellClass =
+            "flex flex-col-reverse items-center justify-center gap-0.5 px-4 py-3 text-center";
 
           return clickable ? (
             <button
               key={stat.label}
               type="button"
               onClick={() => setOpenList(stat.type)}
-              className="flex cursor-pointer items-baseline gap-1.5 underline-offset-4 hover:underline"
+              className={`${cellClass} cursor-pointer transition-colors hover:bg-primary/5 focus-visible:bg-primary/5 focus-visible:outline-none`}
             >
               {content}
             </button>
           ) : (
-            <div key={stat.label} className="flex items-baseline gap-1.5">
+            <div key={stat.label} className={cellClass}>
               {content}
             </div>
           );

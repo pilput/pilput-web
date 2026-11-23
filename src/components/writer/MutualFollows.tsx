@@ -85,21 +85,47 @@ export default function MutualFollows({
   }
 
   const names = mutuals.map(displayName);
-  let text: string;
-  if (names.length === 1) {
-    text = `You and ${profileDisplayName} both follow ${names[0]}.`;
-  } else if (names.length === 2) {
-    text = `You and ${profileDisplayName} both follow ${names[0]} and ${names[1]}.`;
-  } else {
-    const remaining = names.length - 2;
-    text = `You and ${profileDisplayName} both follow ${names[0]}, ${names[1]} and ${remaining} other${
-      remaining === 1 ? "" : "s"
-    }.`;
-  }
+  const remaining = names.length - 2;
 
   return (
-    <p className="text-xs text-muted-foreground" title={names.join(", ")}>
-      {text}
-    </p>
+    <div
+      className="flex items-center gap-3"
+      title={`You and ${profileDisplayName} both follow ${names.join(", ")}`}
+    >
+      <div className="flex shrink-0 -space-x-2" aria-hidden>
+        {mutuals.slice(0, 3).map((user, i) => (
+          <span
+            key={user.id}
+            className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold text-white ring-2 ring-card ${AVATAR_COLORS[i % AVATAR_COLORS.length]}`}
+          >
+            {initialsOf(user)}
+          </span>
+        ))}
+      </div>
+      <p className="text-sm leading-snug text-muted-foreground">
+        You both follow{" "}
+        <span className="font-semibold text-foreground">{names[0]}</span>
+        {names.length >= 2 && (
+          <>
+            {names.length === 2 ? " and " : ", "}
+            <span className="font-semibold text-foreground">{names[1]}</span>
+          </>
+        )}
+        {remaining > 0 && (
+          <>
+            {" "}
+            and {remaining} other{remaining === 1 ? "" : "s"}
+          </>
+        )}
+      </p>
+    </div>
   );
+}
+
+const AVATAR_COLORS = ["bg-chart-2", "bg-chart-4", "bg-primary"];
+
+function initialsOf(user: MutualFollowUser): string {
+  const first = user.first_name?.[0] ?? "";
+  const last = user.last_name?.[0] ?? "";
+  return (first + last || user.username?.[0] || "?").toUpperCase();
 }

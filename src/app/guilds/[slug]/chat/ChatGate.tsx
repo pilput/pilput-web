@@ -91,7 +91,7 @@ export function ChatGate({ slug, children }: { slug: string; children: React.Rea
         description={
           guild.is_public
             ? "Channels are for members only. Join the guild to read and send messages."
-            : "This guild is private — ask an admin for an invite."
+            : "This guild is private and is not open to new members."
         }
       >
         <Button

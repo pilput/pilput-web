@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import {
   CalendarDays,
   Globe,
+  Link2,
   Loader2,
   Lock,
   LogOut,
@@ -216,6 +217,15 @@ export default function GuildDetailClient({
     }
   };
 
+  const onCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}/guilds/${slug}`);
+      toast.success("Link copied");
+    } catch {
+      toast.error("Could not copy the link.");
+    }
+  };
+
   const onDelete = async () => {
     setDeleting(true);
     try {
@@ -371,6 +381,20 @@ export default function GuildDetailClient({
 
             <div className="flex items-center gap-2 sm:pb-1">
               {primaryAction}
+              {/* A private guild's link only works for its members, so it is not offered. */}
+              {guild.is_public && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="icon"
+                  className="cursor-pointer"
+                  aria-label="Copy link"
+                  title="Copy link"
+                  onClick={() => void onCopyLink()}
+                >
+                  <Link2 className="w-4 h-4" />
+                </Button>
+              )}
               {hasMenu && (
                 <DropdownMenu>
                   <DropdownMenuTrigger
@@ -426,7 +450,7 @@ export default function GuildDetailClient({
 
           {isLoggedIn && !isMember && !guild.is_public && (
             <p className="mt-4 rounded-lg bg-muted px-3 py-2 text-sm text-muted-foreground">
-              This guild is private — ask an admin for an invite.
+              This guild is private and is not open to new members.
             </p>
           )}
         </div>

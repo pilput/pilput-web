@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { RefreshCw, ArrowRight } from "lucide-react";
 import Link from "next/link";
 import { cn } from "cn";
+import { BooksIllustration } from "./Illustrations";
 
 export default function Community() {
   const [refreshKey, setRefreshKey] = useState(0);
@@ -47,6 +48,7 @@ export default function Community() {
       <div className="absolute inset-x-0 top-0 h-44 bg-linear-to-b from-muted/55 to-transparent dark:from-muted/20" />
 
       <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <BooksIllustration className="pointer-events-none absolute right-8 top-8 hidden h-auto w-48 landing-reveal landing-delay-2 lg:block" />
         <div className="mx-auto mb-12 flex max-w-3xl flex-col items-center text-center sm:mb-16 landing-reveal">
           <Badge
             variant="outline"

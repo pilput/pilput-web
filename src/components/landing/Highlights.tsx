@@ -29,9 +29,9 @@ const highlights = [
   {
     id: 1,
     index: "02",
-    title: "Refine",
-    subtitle: "AI Companion",
-    description: "Brainstorm topics, auto-generate outlines, and refine your prose using our integrated AI helper that understands your context.",
+    title: "Draft",
+    subtitle: "AI Article Drafts",
+    description: "Turn an idea into a full first draft with the built-in AI writer, then refine every word in the editor.",
     icon: Lightbulb,
     colorClass: "text-primary bg-primary/10 border-primary/20",
     visual: (

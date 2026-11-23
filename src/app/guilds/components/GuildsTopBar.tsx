@@ -109,7 +109,8 @@ export function GuildsTopBar() {
       </nav>
 
       <div className="flex shrink-0 items-center gap-1.5">
-        {inGuild && guild?.is_member && (
+        {/* Only a broken connection is worth a pill; the first connect is too brief to show. */}
+        {inGuild && guild?.is_member && (streamStatus === "reconnecting" || streamStatus === "closed") && (
           <span
             role="status"
             title={`Realtime: ${status.label}`}
@@ -119,7 +120,7 @@ export function GuildsTopBar() {
             )}
           >
             <span className={cn("h-1.5 w-1.5 rounded-full", status.dot)} />
-            <span className="hidden sm:inline">{status.label}</span>
+            {status.label}
           </span>
         )}
         <Button

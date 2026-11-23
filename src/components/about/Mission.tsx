@@ -1,236 +1,74 @@
-"use client";
-
-import { motion } from "framer-motion";
+import { Coffee, Quote } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import Image from "next/image";
-import Link from "next/link";
-import { Rocket, Target, Lightbulb, Heart, Users, ArrowRight, Star, Coffee } from "lucide-react";
+
+const pillars = [
+  {
+    index: "01",
+    title: "Our Vision",
+    description:
+      "A world where every voice can be heard, and creators have the tools to reach global audiences easily.",
+  },
+  {
+    index: "02",
+    title: "Our Commitment",
+    description:
+      "A sustainable, community-first platform that puts creator rights, privacy, and meaningful connections first.",
+  },
+];
 
 const MissionSection = () => {
-  const values = [
-    {
-      icon: <Rocket className="h-8 w-8 text-primary" />,
-      title: "Innovation",
-      description: "Pushing the boundaries of what's possible in digital publishing",
-    },
-    {
-      icon: <Target className="h-8 w-8 text-primary" />,
-      title: "Accessibility",
-      description: "Making publishing accessible to everyone, everywhere",
-    },
-    {
-      icon: <Lightbulb className="h-8 w-8 text-primary" />,
-      title: "Creativity",
-      description: "Empowering creators to express their unique voices",
-    },
-    {
-      icon: <Heart className="h-8 w-8 text-primary" />,
-      title: "Community",
-      description: "Building meaningful connections between creators and readers",
-    },
-  ];
-
   return (
-    <section className="py-20 md:py-28 bg-background relative overflow-hidden border-t border-border/40">
-      {/* Animated background elements */}
-      <div className="absolute inset-0 bg-grid-slate-100/[0.02] dark:bg-grid-slate-700/[0.02] bg-size-[50px_50px]" />
+    <section className="pb-24 sm:pb-28 lg:pb-32">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="grid items-center gap-16 lg:grid-cols-2 lg:gap-16">
+          <div className="relative landing-reveal">
+            <div className="aspect-56/54 overflow-hidden rounded-3xl border border-border/60 bg-muted">
+              <img
+                src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=1000&q=80"
+                alt="A fountain pen writing on paper"
+                width={1000}
+                height={964}
+                className="h-full w-full object-cover"
+                loading="lazy"
+                decoding="async"
+              />
+            </div>
+            <figure className="absolute -bottom-10 right-4 max-w-[300px] rounded-2xl border border-border/70 bg-card p-6 shadow-xl shadow-foreground/5 sm:-right-6">
+              <Quote className="h-5 w-5 text-primary" aria-hidden="true" />
+              <blockquote className="mt-3 text-[15px] font-semibold leading-relaxed text-foreground">
+                The best writing happens in a space that feels comfortable and inspiring.
+              </blockquote>
+              <figcaption className="mt-3 text-xs text-muted-foreground">— The pilput team</figcaption>
+            </figure>
+          </div>
 
-      <div className="container mx-auto max-w-7xl px-4 md:px-6 lg:px-8 relative z-10">
-        <div className="text-center mb-16">
-          <div className="mb-6">
+          <div className="landing-reveal landing-delay-1">
             <Badge
-              variant="secondary"
-              className="mb-4 mx-auto border-primary/30"
+              variant="outline"
+              className="h-7 rounded-full border-primary/20 bg-primary/5 px-3 text-xs font-semibold text-primary"
             >
-              <Star className="inline-block mr-2 h-3 w-3" />
-              Our Mission
+              <Coffee className="mr-1.5 h-3.5 w-3.5" aria-hidden="true" />
+              The Writing Experience
             </Badge>
-          </div>
-
-          <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground mb-6 leading-tight">
-            Building the Future of Publishing
-          </h2>
-
-          <p className="text-lg md:text-xl text-muted-foreground max-w-3xl mx-auto leading-relaxed">
-            We&apos;re on a mission to simplify publishing and empower creators
-            worldwide to share their stories without barriers. Our platform
-            combines intuitive tools with elegant design to create an effortless
-            creative experience.
-          </p>
-        </div>
-
-        {/* Writing Illustration Section */}
-        <div className="max-w-6xl mx-auto mb-16">
-          <div className="relative overflow-hidden rounded-3xl bg-card border border-border/50">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
-              {/* Text Content */}
-              <div className="p-8 lg:p-12 space-y-6 order-2 lg:order-1">
-                <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-primary/10 text-primary text-sm font-medium">
-                  <Coffee className="h-4 w-4" />
-                  <span>The Writing Experience</span>
-                </div>
-
-                <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold leading-tight">
-                  Where Ideas Flow and Stories Come to Life
-                </h3>
-
-                <p className="text-muted-foreground text-lg leading-relaxed">
-                  We believe the best writing happens in a space that feels
-                  comfortable and inspiring. Our platform is designed to
-                  recreate that cozy corner café atmosphere where creativity
-                  flourishes and words flow effortlessly.
-                </p>
-
-                <div className="flex flex-wrap gap-3">
-                  {["Distraction-free", "Intuitive", "Beautiful"].map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-4 py-1.5 rounded-full bg-primary/10 text-primary text-sm font-medium"
-                    >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-
-              {/* Image */}
-              <div className="relative h-75 sm:h-100 lg:h-112.5 order-1 lg:order-2 overflow-hidden">
-                <div className="absolute inset-0">
-                  <Image
-                    src="https://images.unsplash.com/photo-1455390582262-044cdead277a?w=800&q=80"
-                    alt="Cozy writing experience with coffee and stationery"
-                    fill
-                    className="object-cover object-center"
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                  />
-                </div>
-                {/* Decorative overlay gradient */}
-                <div className="absolute inset-0 bg-linear-to-l from-transparent via-transparent to-background/20 dark:to-background/40 pointer-events-none" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-6xl mx-auto">
-          <div className="space-y-6">
-            <Card className="bg-card border-border/50 rounded-2xl px-8 h-full transition-all duration-300 hover:border-primary/40">
-              <CardContent className="space-y-4 pt-6">
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                    <Rocket className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="text-2xl font-bold">Our Vision</h3>
-                    <p className="text-sm text-muted-foreground">
-                      What drives us forward
-                    </p>
-                  </div>
-                </div>
-                <div className="space-y-4 text-muted-foreground leading-relaxed">
-                  <p>
-                    We envision a world where every voice can be heard, where
-                    creators have the tools and platform they need to reach
-                    global audiences easily and effectively.
-                  </p>
-                  <p>
-                    Our commitment to community and accessibility ensures that
-                    premium publishing tools are available to everyone,
-                    regardless of their technical background.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-
-          <div className="space-y-6">
-            <Card className="bg-card border-border/50 rounded-2xl px-8 h-full transition-all duration-300 hover:border-primary/40">
-              <CardContent className="space-y-4 pt-6">
-                <div className="flex items-center gap-4 mb-6">
-                  <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
-                    <Target className="h-6 w-6 text-primary" />
-                  </div>
-                  <div>
-                    <h3 className="text-2xl font-bold">Our Commitment</h3>
-                    <p className="text-sm text-muted-foreground">
-                      What we stand for
-                    </p>
-                  </div>
-                </div>
-                <div className="space-y-4 text-muted-foreground leading-relaxed">
-                  <p>
-                    We&apos;re committed to building a sustainable,
-                    community-first platform that prioritizes creator rights,
-                    privacy, and meaningful connections.
-                  </p>
-                  <p>
-                    Every feature we build is designed to make your writing
-                    journey smoother, more enjoyable, and more impactful.
-                  </p>
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 max-w-6xl mx-auto mt-16">
-          {values.map((value) => {
-            return (
-              <div key={value.title} className="group">
-                <Card className="bg-card border-border/50 rounded-2xl p-6 h-full transition-all duration-300 hover:-translate-y-1">
-                  <CardContent
-                    className="p-6 rounded-xl border border-border/50 space-y-4"
-                  >
-                    <motion.div
-                      whileHover={{ rotate: 360 }}
-                      transition={{ duration: 0.6 }}
-                      className="inline-block"
-                    >
-                      {value.icon}
-                    </motion.div>
-                    <h4 className="text-lg font-semibold">{value.title}</h4>
-                    <p className="text-sm text-muted-foreground leading-relaxed">
-                      {value.description}
-                    </p>
-                  </CardContent>
-                </Card>
-              </div>
-            );
-          })}
-        </div>
-
-        <div className="mt-20 text-center">
-          <div className="bg-card rounded-3xl p-12 border border-border/50">
-            <h3 className="text-3xl md:text-4xl font-bold text-foreground mb-6">
-              Join Our Journey
-            </h3>
-            <p className="text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto mb-8 leading-relaxed">
-              Whether you&apos;re a writer, storyteller, or simply someone who
-              believes in the power of shared ideas, there&apos;s a place for
-              you here.
+            <h2 className="mt-5 text-3xl font-black leading-tight tracking-tight text-balance text-foreground sm:text-4xl">
+              Where ideas flow and stories come to life.
+            </h2>
+            <p className="mt-5 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg">
+              Our platform is designed to recreate that cozy corner café atmosphere where creativity
+              flourishes and words flow effortlessly.
             </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Button
-                size="lg"
-                className="px-8 py-6 rounded-full transition-all duration-300 hover:scale-105"
-                render={<Link href="/register" />}
-                nativeButton={false}
-              >
-                <Users className="mr-2 h-5 w-5" />
-                Become a Creator
-              </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="px-8 py-6 rounded-full transition-all duration-300 hover:scale-105"
-                render={<Link href="/explore" />}
-                nativeButton={false}
-              >
-                Explore Stories
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </div>
+
+            <ul className="mt-8">
+              {pillars.map((pillar) => (
+                <li key={pillar.index} className="flex gap-5 border-t border-border py-6">
+                  <span className="pt-0.5 text-sm font-bold tracking-widest text-primary">{pillar.index}</span>
+                  <div>
+                    <h3 className="text-lg font-bold text-foreground">{pillar.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{pillar.description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </div>

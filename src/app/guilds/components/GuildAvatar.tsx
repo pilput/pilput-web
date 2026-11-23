@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { Users } from "lucide-react";
 import { getUrlImage } from "@/utils/getImage";
 import { cn } from "cn";
@@ -10,8 +11,9 @@ interface GuildAvatarProps {
 }
 
 /**
- * Square guild badge. Falls back to the initials of the guild name, and then
- * to a generic icon when the name has no usable letters.
+ * Square guild badge. Falls back to the initials of the guild name (also when
+ * the image fails to load), and then to a generic icon when the name has no
+ * usable letters.
  */
 export function GuildAvatar({
   name,
@@ -19,6 +21,10 @@ export function GuildAvatar({
   className,
   iconClassName,
 }: GuildAvatarProps) {
+  const src = avatarUrl ? getUrlImage(avatarUrl) : null;
+  const [failedSrc, setFailedSrc] = useState<string | null>(null);
+  const showImage = src !== null && src !== failedSrc;
+
   const initials = name
     .split(/\s+/)
     .filter(Boolean)
@@ -34,12 +40,16 @@ export function GuildAvatar({
         className,
       )}
     >
-      {avatarUrl ? (
+      {showImage ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={getUrlImage(avatarUrl)}
+          src={src}
           alt=""
           className="w-full h-full object-cover"
+          onError={() => setFailedSrc(src)}
+          ref={(el) => {
+            if (el?.complete && el.naturalWidth === 0) setFailedSrc(src);
+          }}
         />
       ) : initials ? (
         <span>{initials}</span>

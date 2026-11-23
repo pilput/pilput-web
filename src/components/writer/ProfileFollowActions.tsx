@@ -15,7 +15,15 @@ import { hasSession } from "@/utils/Auth";
 import { authStore } from "@/stores/userStore";
 import { ErrorHandlerAPI } from "@/utils/ErrorHandler";
 import { toast } from "sonner";
-import { Edit2, Loader2, MoreHorizontal, UserPlus, Users } from "lucide-react";
+import {
+  Edit2,
+  Flag,
+  Loader2,
+  MoreHorizontal,
+  Share2,
+  UserPlus,
+  Users,
+} from "lucide-react";
 
 interface ProfileFollowActionsProps {
   writerId: string;
@@ -85,6 +93,22 @@ export default function ProfileFollowActions({
     }
   };
 
+  const onShare = async () => {
+    const url = window.location.origin + redirectPath;
+    try {
+      if (navigator.share) {
+        await navigator.share({ title: `@${profileUsername} on pilput`, url });
+        return;
+      }
+      await navigator.clipboard.writeText(url);
+      toast.success("Profile link copied");
+    } catch (error) {
+      // The user closing the native share sheet is not an error.
+      if (error instanceof DOMException && error.name === "AbortError") return;
+      toast.error("Could not share this profile");
+    }
+  };
+
   const loginHref = `/login?redirect=${encodeURIComponent(redirectPath)}`;
 
   return (
@@ -133,16 +157,27 @@ export default function ProfileFollowActions({
         </Button>
       )}
 
+      <Button
+        variant="outline"
+        size="icon"
+        aria-label="Share profile"
+        title="Share profile"
+        onClick={() => void onShare()}
+      >
+        <Share2 className="h-4 w-4" />
+      </Button>
+
       <DropdownMenu>
-        <DropdownMenuTrigger render={<Button variant="outline" size="icon" />}>
-          <MoreHorizontal className="h-4 w-4" />
-        </DropdownMenuTrigger>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="outline" size="icon" aria-label="More actions">
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          }
+        />
         <DropdownMenuContent align="end" className="w-48">
-          <DropdownMenuItem className="cursor-pointer">
-            <Users className="w-4 h-4 mr-2" />
-            Share Profile
-          </DropdownMenuItem>
           <DropdownMenuItem className="cursor-pointer text-red-600">
+            <Flag className="w-4 h-4 mr-2" />
             Report
           </DropdownMenuItem>
         </DropdownMenuContent>

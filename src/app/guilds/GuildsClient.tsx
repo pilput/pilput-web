@@ -12,18 +12,16 @@ import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useIsLoggedIn } from "@/hooks/useIsLoggedIn";
 import { useGuildChatStore } from "@/stores/guild-chat-store";
 import {
-  createGuild,
   getGuilds,
   getMyGuilds,
   guildErrorMessage,
   joinGuild,
 } from "@/utils/guilds";
-import { toastSpamRejection } from "@/utils/spam";
 import { GUILDS_PAGE_SIZE, type Guild } from "@/types/guild";
-import type { GuildFormData } from "@/lib/validation";
 import { CreateGuildDialog } from "./components/CreateGuildDialog";
 import { GuildBanner } from "./components/GuildBanner";
 import { GuildCard } from "./components/GuildCard";
+import { useCreateGuild } from "./components/useCreateGuild";
 
 type GuildTab = "discover" | "mine";
 
@@ -74,8 +72,6 @@ export default function GuildsClient() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
 
-  const [createOpen, setCreateOpen] = useState(false);
-  const [creating, setCreating] = useState(false);
   const [joiningSlug, setJoiningSlug] = useState<string | null>(null);
 
   // The list endpoints are public and never fill in `is_member`, so membership
@@ -143,32 +139,7 @@ export default function GuildsClient() {
     void load(0);
   }, [ready, load]);
 
-  const onCreate = async (data: GuildFormData) => {
-    setCreating(true);
-    try {
-      const guild = await createGuild({
-        name: data.name.trim(),
-        ...(data.slug ? { slug: data.slug.trim() } : {}),
-        ...(data.description ? { description: data.description.trim() } : {}),
-        ...(data.avatar_url ? { avatar_url: data.avatar_url.trim() } : {}),
-        is_public: data.is_public,
-      });
-      toast.success("Guild created");
-      setCreateOpen(false);
-      void useGuildChatStore.getState().loadMyGuilds();
-      if (guild) {
-        router.push(`/guilds/${guild.slug}`);
-        return;
-      }
-      void load(0);
-    } catch (error) {
-      if (!toastSpamRejection(error)) {
-        toast.error(guildErrorMessage(error, "Could not create the guild."));
-      }
-    } finally {
-      setCreating(false);
-    }
-  };
+  const create = useCreateGuild({ onCreatedWithoutGuild: () => void load(0) });
 
   const onJoin = async (guild: Guild) => {
     setJoiningSlug(guild.slug);
@@ -213,10 +184,10 @@ export default function GuildsClient() {
           </div>
           {isLoggedIn && (
             <CreateGuildDialog
-              open={createOpen}
-              saving={creating}
-              onOpenChange={setCreateOpen}
-              onSubmit={onCreate}
+              open={create.open}
+              saving={create.saving}
+              onOpenChange={create.setOpen}
+              onSubmit={create.onSubmit}
             />
           )}
         </div>

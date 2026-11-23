@@ -1,6 +1,6 @@
 "use client";
 import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,7 +24,25 @@ import Link from "next/link";
 import { Avatar, AvatarFallback, AvatarImage } from "../ui/avatar";
 import { Settings, User, LogOut, Home, Moon, Sun } from "lucide-react";
 
+const SECTION_LABELS: [prefix: string, label: string][] = [
+  ["/dashboard/posts/create", "New post"],
+  ["/dashboard/posts/edit", "Edit post"],
+  ["/dashboard/posts", "Posts"],
+  ["/dashboard/tags", "Tags"],
+  ["/dashboard/holdings/overview", "Portfolio overview"],
+  ["/dashboard/holdings/calendar", "Calendar"],
+  ["/dashboard/holdings", "Holdings"],
+  ["/dashboard/users", "Users"],
+  ["/dashboard/moderation", "Moderation"],
+  ["/dashboard/reports", "Reports"],
+];
+
+function sectionLabel(pathname: string) {
+  return SECTION_LABELS.find(([prefix]) => pathname.startsWith(prefix))?.[1] ?? "Overview";
+}
+
 const DashboardTopBar = () => {
+  const pathname = usePathname();
   const router = useRouter();
   const user = authStore((state) => state.data);
   const fetchUser = authStore((state) => state.fetch);

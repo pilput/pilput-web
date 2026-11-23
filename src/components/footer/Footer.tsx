@@ -10,6 +10,8 @@ const navColumns = [
       { href: "/blog", label: "Blog" },
       { href: "/explore", label: "Explore" },
       { href: "/register", label: "Start writing" },
+      { href: "/guilds", label: "Guilds" },
+      { href: "/chat", label: "AI Chat" },
     ],
   },
   {

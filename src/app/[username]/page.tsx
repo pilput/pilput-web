@@ -1,12 +1,11 @@
 import Navigation from "@/components/header/Navbar";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
-import { Card, CardHeader } from "@/components/ui/card";
 import type { Metadata } from "next";
 import { apiClient } from "@/utils/fetch";
 import { getUrlImage } from "@/utils/getImage";
 import { notFound } from "next/navigation";
 import { Config } from "@/utils/getConfig";
-import { AtSign, ExternalLink, Link as LinkIcon } from "lucide-react";
+import { AtSign } from "lucide-react";
 import WriterProfileClient from "./WriterProfileClient";
 import ProfileFollowActions from "@/components/writer/ProfileFollowActions";
 import ProfileStats from "@/components/writer/ProfileStats";
@@ -14,7 +13,6 @@ import MutualFollows from "@/components/writer/MutualFollows";
 import type { Writer } from "@/types/writer";
 import { cookies } from "next/headers";
 import { toSafeJsonLd } from "@/utils/sanitize";
-import { CalendarIcon } from "@/components/icons/TimeIcons";
 
 interface SuccessResponse {
   data: Writer;
@@ -92,116 +90,80 @@ export default async function page(props: {
       />
       <Navigation />
       <main className="min-h-screen bg-background">
-        <div className="border-b border-border/60 bg-[radial-gradient(circle_at_top_left,color-mix(in_oklab,var(--primary)_14%,transparent),transparent_30%),linear-gradient(180deg,var(--background),color-mix(in_oklab,var(--muted)_35%,transparent))]">
-          <div className="mx-auto max-w-7xl px-4 pt-3 pb-8 sm:px-6 sm:pt-4 sm:pb-12 lg:px-8">
-            <div className="mx-auto max-w-5xl">
-              <Card className="overflow-hidden border-border/70 bg-card py-0">
-                <CardHeader className="relative border-b border-border/60 p-0">
-                  <div className="h-20 bg-primary/10 sm:h-24" />
-                  <div className="px-5 pb-6 sm:px-8 sm:pb-8">
-                    <div className="-mt-10 flex flex-col gap-5 sm:-mt-12 sm:flex-row sm:items-end sm:justify-between">
-                      <div className="flex min-w-0 flex-col gap-4 sm:flex-row sm:items-end">
-                        <Avatar className="h-24 w-24 shrink-0 border-4 border-card bg-card sm:h-28 sm:w-28">
-                          <AvatarImage
-                            src={
-                              writer.image
-                                ? getUrlImage(writer.image)
-                                : undefined
-                            }
-                            alt={fullName || writer.username}
-                          />
-                          <AvatarFallback className="bg-primary/10 text-2xl font-semibold text-primary">
-                            {initials}
-                          </AvatarFallback>
-                        </Avatar>
+        {/* Hero */}
+        <header className="border-b border-border/60 bg-card">
+          <div
+            className="relative h-36 overflow-hidden bg-linear-to-r from-primary/20 via-chart-2/15 to-chart-4/20 sm:h-52"
+            aria-hidden
+          >
+            <div className="absolute -right-10 top-6 h-40 w-40 rounded-full bg-primary/20 blur-3xl" />
+            <div className="absolute left-1/3 -top-10 h-32 w-32 rounded-full bg-chart-2/20 blur-2xl" />
+          </div>
 
-                        <div className="min-w-0 space-y-2 pb-0.5">
-                          <div>
-                            <h1 className="text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-                              {fullName || writer.username}
-                            </h1>
-                            <p className="mt-1 flex items-center gap-1 text-base font-semibold text-primary sm:text-lg">
-                              <AtSign className="h-4 w-4 sm:h-4.5 sm:w-4.5" aria-hidden />
-                              {writer.username}
-                            </p>
-                          </div>
+          <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
+            <div className="-mt-16 flex flex-col gap-5 sm:-mt-20 sm:flex-row sm:items-end sm:justify-between">
+              <Avatar className="h-28 w-28 shrink-0 border-4 border-card bg-card shadow-lg sm:h-36 sm:w-36">
+                <AvatarImage
+                  src={
+                    writer.image
+                      ? getUrlImage(writer.image)
+                      : undefined
+                  }
+                  alt={fullName || writer.username}
+                />
+                <AvatarFallback className="bg-primary/10 text-3xl font-bold text-primary sm:text-4xl">
+                  {initials}
+                </AvatarFallback>
+              </Avatar>
 
-                          <ProfileStats
-                            writerId={writer.id}
-                            followersCount={writer.followers_count ?? 0}
-                            followingCount={writer.following_count ?? 0}
-                            postsCount={writer.posts_count ?? 0}
-                          />
+              <div className="flex flex-wrap items-center gap-3">
+                <ProfileFollowActions
+                  writerId={writer.id}
+                  profileUsername={writer.username}
+                  initialIsFollowing={Boolean(writer.is_following)}
+                  redirectPath={redirectPath}
+                />
+              </div>
+            </div>
 
-                          <div className="flex flex-wrap gap-2">
-                            <span className="inline-flex items-center gap-1.5 rounded-md border border-border/70 bg-background/70 px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                              <CalendarIcon
-                                className="h-3.5 w-3.5"
-                                aria-hidden
-                              />
-                              Joined {joinedDate}
-                            </span>
-                            {writer.profile?.website && websiteLabel && (
-                              <a
-                                href={writer.profile.website}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex max-w-full items-center gap-1.5 rounded-md border border-border/70 bg-background/70 px-2.5 py-1 text-xs font-medium text-primary transition-colors hover:bg-primary/10"
-                              >
-                                <LinkIcon
-                                  className="h-3.5 w-3.5 shrink-0"
-                                  aria-hidden
-                                />
-                                <span className="truncate">{websiteLabel}</span>
-                                <ExternalLink
-                                  className="h-3 w-3 shrink-0"
-                                  aria-hidden
-                                />
-                              </a>
-                            )}
-                          </div>
-                        </div>
-                      </div>
+            <div className="mt-4 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div>
+                <h1 className="text-2xl font-black tracking-tight text-foreground sm:text-3xl">
+                  {fullName || writer.username}
+                </h1>
+                <p className="mt-1 flex items-center gap-1 text-sm font-semibold text-primary">
+                  <AtSign className="h-3.5 w-3.5" aria-hidden />
+                  {writer.username}
+                </p>
+              </div>
 
-                      <div className="space-y-2 sm:pb-1 sm:text-right">
-                        <ProfileFollowActions
-                          writerId={writer.id}
-                          profileUsername={writer.username}
-                          initialIsFollowing={Boolean(writer.is_following)}
-                          redirectPath={redirectPath}
-                        />
-                        <MutualFollows
-                          profileUserId={writer.id}
-                          profileUsername={writer.username}
-                          profileDisplayName={fullName || writer.username}
-                        />
-                      </div>
-                    </div>
+              <ProfileStats
+                writerId={writer.id}
+                followersCount={writer.followers_count ?? 0}
+                followingCount={writer.following_count ?? 0}
+                postsCount={writer.posts_count ?? 0}
+              />
+            </div>
 
-                    {writer.profile?.bio ? (
-                      <p className="mt-5 max-w-3xl text-base leading-7 text-foreground/80">
-                        {writer.profile.bio}
-                      </p>
-                    ) : (
-                      <p className="mt-5 text-sm text-muted-foreground">
-                        @{writer.username} has not added a bio yet.
-                      </p>
-                    )}
-                  </div>
-                </CardHeader>
-              </Card>
+            <div className="mt-4">
+              <MutualFollows
+                profileUserId={writer.id}
+                profileUsername={writer.username}
+                profileDisplayName={fullName || writer.username}
+              />
             </div>
           </div>
-        </div>
+        </header>
 
-        <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
-          <div className="mx-auto max-w-5xl">
-            <WriterProfileClient
-              username={params.username}
-              displayName={fullName || writer.username}
-            />
-          </div>
-        </div>
+        {/* Body */}
+        <WriterProfileClient
+          username={params.username}
+          displayName={fullName || writer.username}
+          bio={writer.profile?.bio}
+          website={writer.profile?.website}
+          websiteLabel={websiteLabel}
+          joinedDate={joinedDate}
+        />
       </main>
     </>
   );

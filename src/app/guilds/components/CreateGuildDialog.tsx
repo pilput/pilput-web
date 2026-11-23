@@ -31,6 +31,8 @@ interface CreateGuildDialogProps {
   saving: boolean;
   onOpenChange: (open: boolean) => void;
   onSubmit: (data: GuildFormData) => Promise<void>;
+  /** Replaces the default "New guild" button; `null` renders no trigger (open it via `open`). */
+  trigger?: React.ReactElement | null;
 }
 
 export function CreateGuildDialog({
@@ -38,6 +40,7 @@ export function CreateGuildDialog({
   saving,
   onOpenChange,
   onSubmit,
+  trigger,
 }: CreateGuildDialogProps) {
   const {
     register,
@@ -63,14 +66,18 @@ export function CreateGuildDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogTrigger
-        render={
-          <Button className="shrink-0 cursor-pointer font-semibold gap-1.5 self-start md:self-auto" />
-        }
-      >
-        <Plus className="w-4 h-4" />
-        New guild
-      </DialogTrigger>
+      {trigger !== undefined ? (
+        trigger
+      ) : (
+        <DialogTrigger
+          render={
+            <Button className="shrink-0 cursor-pointer font-semibold gap-1.5 self-start md:self-auto" />
+          }
+        >
+          <Plus className="w-4 h-4" />
+          New guild
+        </DialogTrigger>
+      )}
       <DialogContent className="sm:max-w-lg text-left max-h-[85vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle className="text-lg font-bold">

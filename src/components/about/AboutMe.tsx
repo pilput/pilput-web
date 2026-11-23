@@ -1,166 +1,106 @@
-"use client";
-
-import { motion } from "framer-motion";
-import { BriefcaseBusiness, Code2, Globe, MapPin } from "lucide-react";
-import Link from "next/link";
-import Image from "next/image";
-import { Button } from "@/components/ui/button";
+import type { ComponentType, SVGProps } from "react";
+import { ArrowUpRight, BriefcaseBusiness, Mail, MapPin } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { GitHubIcon } from "@/components/icons/GitHubIcon";
 import { XIcon } from "@/components/icons/XIcon";
 
+const techStack = ["TypeScript", "Go", "React", "Next.js", "Laravel", "Node.js"];
+
+const links: {
+  name: string;
+  description: string;
+  href: string;
+  icon: ComponentType<SVGProps<SVGSVGElement>>;
+}[] = [
+  { name: "GitHub", description: "Open source projects", href: "https://github.com/cecep31", icon: GitHubIcon },
+  { name: "X", description: "Tech updates", href: "https://x.com/cecep_januardi", icon: XIcon },
+  {
+    name: "LinkedIn",
+    description: "Professional profile",
+    href: "https://linkedin.com/in/cecep31",
+    icon: BriefcaseBusiness,
+  },
+  { name: "Email", description: "Drop me a message", href: "mailto:cecepjanuardi@proton.me", icon: Mail },
+];
+
 const AboutMe = () => {
   return (
-    <section className="py-20 bg-background/50 relative overflow-hidden border-t border-border/40">
-      <div className="container mx-auto max-w-7xl px-4 md:px-6">
-        <div className="max-w-5xl mx-auto">
-          <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-bold mb-4">
-              Meet the Creator
-            </h2>
-            <div className="w-20 h-1 bg-primary mx-auto rounded-full" />
+    <section className="border-y border-border/40 bg-linear-to-b from-muted/60 to-background py-20 sm:py-24">
+      <div className="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <div className="text-center landing-reveal">
+          <p className="text-xs font-bold uppercase tracking-[0.16em] text-primary">Meet the creator</p>
+          <h2 className="mt-3 text-3xl font-black tracking-tight text-foreground sm:text-4xl">
+            The person behind pilput
+          </h2>
+        </div>
+
+        <div className="mt-12 grid gap-10 rounded-3xl border border-border/60 bg-card p-6 sm:p-10 lg:grid-cols-[280px_1fr_minmax(0,312px)] landing-reveal landing-delay-1">
+          <div className="mx-auto w-full max-w-[280px] rounded-2xl bg-primary/10 p-3">
+            <img
+              src="https://avatars.githubusercontent.com/u/48351693?v=4"
+              alt="Cecep Januardi"
+              width={460}
+              height={460}
+              className="aspect-square w-full rounded-xl object-cover"
+              loading="lazy"
+              decoding="async"
+            />
           </div>
 
-          <div className="grid md:grid-cols-2 gap-12 items-center">
-            <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="relative group"
-            >
-              <div className="relative z-10 bg-card border border-border rounded-2xl p-2 transition-transform duration-300 group-hover:scale-[1.02]">
-                <div className="relative aspect-square rounded-xl overflow-hidden bg-muted">
-                  <Image
-                    src="https://avatars.githubusercontent.com/u/48351693?v=4"
-                    alt="Cecep Januardi"
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 768px) 100vw, 50vw"
-                  />
-                </div>
-              </div>
-              <div className="absolute -top-4 -left-4 w-full h-full bg-primary/10 rounded-2xl z-0 transition-transform duration-300 group-hover:-translate-x-2 group-hover:-translate-y-2" />
-              <div className="absolute -bottom-4 -right-4 w-full h-full bg-muted rounded-2xl z-0 transition-transform duration-300 group-hover:translate-x-2 group-hover:translate-y-2" />
-            </motion.div>
+          <div>
+            <h3 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">Cecep Januardi</h3>
+            <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+              <span className="font-semibold text-primary">Full Stack Developer</span>
+              <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+                <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                Indonesia
+              </span>
+            </p>
+            <p className="mt-5 max-w-lg leading-relaxed text-muted-foreground">
+              I build scalable web applications with the JavaScript ecosystem and Go, and love creating
+              open-source tools and platforms that help developers and creators.
+            </p>
+            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground/70">
+              Tech stack
+            </p>
+            <ul className="mt-3 flex flex-wrap gap-2">
+              {techStack.map((tech) => (
+                <li key={tech}>
+                  <Badge variant="secondary" className="px-3 py-1">
+                    {tech}
+                  </Badge>
+                </li>
+              ))}
+            </ul>
+          </div>
 
-            <motion.div
-              initial={{ opacity: 0, x: 20 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="space-y-6"
-            >
-              <div>
-                <h3 className="text-3xl font-bold mb-2">Cecep Januardi</h3>
-                <p className="text-xl text-primary font-medium">
-                  Full Stack Developer
-                </p>
-                <div className="flex items-center gap-2 text-muted-foreground mt-2">
-                  <MapPin className="h-4 w-4" />
-                  <span>Indonesia</span>
-                </div>
-              </div>
-
-              <p className="text-muted-foreground text-lg leading-relaxed">
-                I am a passionate Full Stack Developer specializing in building
-                scalable web applications. With expertise in the JavaScript
-                ecosystem and Go, I love creating open-source tools and
-                platforms that help developers and creators.
-              </p>
-
-              <div className="space-y-4">
-                <h4 className="font-semibold flex items-center gap-2">
-                  <Code2 className="h-5 w-5 text-primary" />
-                  Tech Stack
-                </h4>
-                <div className="flex flex-wrap gap-2">
-                  {[
-                    "TypeScript",
-                    "Go",
-                    "React",
-                    "Next.js",
-                    "Laravel",
-                    "Node.js",
-                  ].map((tech) => (
-                    <Badge
-                      key={tech}
-                      variant="secondary"
-                      className="px-3 py-1 hover:bg-primary/20 transition-colors cursor-default"
+          <div className="lg:border-l lg:border-border/60 lg:pl-10">
+            <h3 className="font-bold text-foreground">Let&apos;s connect</h3>
+            <ul className="mt-4 space-y-2.5">
+              {links.map((link) => {
+                const external = !link.href.startsWith("mailto:");
+                return (
+                  <li key={link.name}>
+                    <a
+                      href={link.href}
+                      target={external ? "_blank" : undefined}
+                      rel={external ? "noopener noreferrer" : undefined}
+                      className="group flex items-center gap-3 rounded-xl border border-border/70 bg-background px-4 py-2.5 transition-colors hover:border-primary/30 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                     >
-                      {tech}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-4 pt-4">
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="hover:text-primary hover:border-primary/50 transition-colors"
-                  render={
-                    <Link
-                      href="https://github.com/cecep31"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="GitHub Profile"
-                    />
-                  }
-                  nativeButton={false}
-                >
-                  <GitHubIcon className="h-5 w-5" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="hover:text-blue-600 hover:border-blue-600/50 transition-colors"
-                  render={
-                    <Link
-                      href="https://linkedin.com/in/cecep31/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="LinkedIn Profile"
-                    />
-                  }
-                  nativeButton={false}
-                >
-                  <BriefcaseBusiness className="h-5 w-5" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="hover:text-foreground hover:border-foreground/50 transition-colors"
-                  render={
-                    <Link
-                      href="https://x.com/cecep_januardi"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="X profile"
-                    />
-                  }
-                  nativeButton={false}
-                >
-                  <XIcon className="h-5 w-5" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="icon"
-                  className="hover:text-primary hover:border-primary/50 transition-colors"
-                  render={
-                    <Link
-                      href="https://pilput.net"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Personal Website"
-                    />
-                  }
-                  nativeButton={false}
-                >
-                  <Globe className="h-5 w-5" />
-                </Button>
-              </div>
-            </motion.div>
+                      <link.icon className="h-4 w-4 shrink-0 text-foreground" aria-hidden="true" />
+                      <span className="flex-1 leading-tight">
+                        <span className="block text-sm font-semibold text-foreground">{link.name}</span>
+                        <span className="block text-xs text-muted-foreground">{link.description}</span>
+                      </span>
+                      <ArrowUpRight
+                        className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-primary"
+                        aria-hidden="true"
+                      />
+                    </a>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         </div>
       </div>

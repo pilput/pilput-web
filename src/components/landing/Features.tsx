@@ -53,9 +53,9 @@ const Features = () => {
     {
       id: "ai-chat",
       icon: Bot,
-      title: "Creative Companion",
+      title: "AI Article Drafts",
       description:
-        "Never stare at a blank page again. Our smart assistant helps you brainstorm topics, outline ideas, and refine your tone as you write.",
+        "Never stare at a blank page again. Describe your idea and get a full, editable draft right inside the editor — then make it yours.",
       background: (
         <div className="absolute inset-0 overflow-hidden opacity-5 dark:opacity-[0.08] transition-opacity duration-500 group-hover:opacity-12">
           <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(128,128,128,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(128,128,128,0.05)_1px,transparent_1px)] bg-[size:14px_24px]" />
@@ -64,9 +64,9 @@ const Features = () => {
           </div>
         </div>
       ),
-      stats: "Smart Assistant",
-      cta: "Try Assistant",
-      href: "/chat",
+      stats: "AI drafts",
+      cta: "Generate a draft",
+      href: "/dashboard/posts/create",
       accentColor: "border-primary/20 text-primary bg-primary/10",
     },
     {
