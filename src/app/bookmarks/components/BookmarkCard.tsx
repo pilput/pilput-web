@@ -180,8 +180,13 @@ export function BookmarkCard({ row, folders, busy, onEdit, onRemove, onMove }: B
                   <Select
                     value={row.folder_id || "none"}
                     onValueChange={(val) =>
-                      onMove(row.id, val === "none" ? null : val)
+                      onMove(row.id, !val || val === "none" ? null : val)
                     }
+                    // Base UI shows the raw value in <SelectValue> without labels.
+                    items={{
+                      none: "Uncategorized",
+                      ...Object.fromEntries((folders ?? []).map((f) => [f.id, f.name])),
+                    }}
                   >
                     <SelectTrigger className="h-8 text-xs font-semibold w-[140px] border-border/80">
                       <SelectValue placeholder="Move folder..." />

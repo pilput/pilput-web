@@ -18,8 +18,9 @@ No test runner is configured (no `test` script; `src/test/` from the README tree
 ## Architecture
 
 - **Next.js 16+ App Router** — all routes under `src/app/`. See the agent-rules block at the bottom: read `node_modules/next/dist/docs/` before writing Next-specific code (APIs differ from older versions)
-- **API client**: `apiClient` in `src/utils/fetch.ts` (thin wrapper around native `fetch`, not Axios) → `NEXT_PUBLIC_API_URL`. It does **not** attach `Authorization` automatically — callers must pass `headers: { Authorization: \`Bearer ${getToken()}\` }`. It transparently refreshes an expired JWT via `/api/auth/refresh` on a 401 for authenticated requests and retries once (single shared in-flight refresh), passes `FormData` through for uploads, and defaults to `cache: "no-store"`. Errors are `HttpError`; helpers in `fetch.ts` convert them via `ErrorHandlerAPI` (toasts + login redirect on 401)
-- **Auth**: JWT access + refresh tokens in cookies via `cookies-next`; see `src/utils/Auth.ts`. Cookies are `secure: true`, `sameSite: "none"`, and domain-scoped to `.NEXT_PUBLIC_DOMAIN` — so they require HTTPS; plain `http://localhost` will silently drop them
+- **API client**: `apiClient` in `src/utils/fetch.ts` (thin wrapper around native `fetch`, not Axios) → `NEXT_PUBLIC_API_URL`. It does **not** attach `Authorization` automatically — callers must pass `headers: { Authorization: \`Bearer ${getToken()}\` }`. It transparently refreshes an expired JWT via `/api/auth/web/refresh` on a 401 (browser only, never during SSR) for authenticated requests and retries once (single shared in-flight refresh), passes `FormData` through for uploads, and defaults to `cache: "no-store"`. Errors are `HttpError`; helpers in `fetch.ts` convert them via `ErrorHandlerAPI` (toasts + login redirect on 401)
+- **Auth**: the refresh token is an `HttpOnly` cookie set by the API; scripts never see it. Login, refresh, logout and the GitHub code exchange use `/api/auth/web/*` with `credentials: "include"` (only those routes). `src/utils/Auth.ts` keeps the 15-minute access JWT and a secret-free session marker (UI/redirects only) in host-only `__Host-` cookies. `getToken()` is browser-only; server code reads `cookies()` with `ACCESS_TOKEN_COOKIE` and must check `isAccessTokenFresh()`. Log out with `logoutUser()` — `clearTokens()` can't delete the refresh cookie. The API must be same-site with the app and have this app's origin as `FRONTEND_URL`, so sign-in from `localhost` needs a local backend. Post-login redirects go through `safeRedirectPath()` (`src/utils/redirect.ts`)
+- **Diagrams**: Mermaid code blocks (`language-mermaid`) are drawn by Pele; `src/lib/diagram.ts` is the only module that imports it
 - **State**: Zustand stores in `src/stores/`
 - **Forms**: React Hook Form + Zod schemas in `src/lib/validation.ts`
 - **Rich text**: TipTap v3 editor in `src/components/post/Editor.tsx`; code blocks use **highlight.js/lowlight** (`src/lib/code-block-highlight.ts`, `src/lib/code-highlight.ts`); chat Markdown (`src/components/chat/markdown.tsx`) also uses `highlightCode` from `src/lib/code-highlight.ts`. Register new languages in `HIGHLIGHT_LANGUAGES` there (shared by both)
@@ -47,9 +48,7 @@ Copy `.env.local.example` to `.env.local`. The app runs against the **production
 | `NEXT_PUBLIC_API_URL` | Main backend API |
 | `NEXT_PUBLIC_STORAGE_URL` | Storage/image base URL |
 | `NEXT_PUBLIC_MAIN_URL` | App base URL |
-| `NEXT_PUBLIC_DOMAIN` | Cookie domain (`.<domain>`) — cookies are `secure`, so local auth needs a real domain |
-
-`NEXT_PUBLIC_API_URL_2` appears in `.env.local.example`/README but is **not used** anywhere in code — do not wire it up expecting a second API client.
+| `NEXT_PUBLIC_DOMAIN` | Domain of the pre-HttpOnly cookies, only used to delete them |
 
 <!-- BEGIN:nextjs-agent-rules -->
 

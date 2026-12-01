@@ -1,9 +1,9 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowDownRight, ArrowUpRight, DollarSign, Wallet, TrendingUp } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Minus, PiggyBank, Wallet, Percent } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { Holding, HoldingSummaryResponse } from "@/types/holding";
 import { parseDecimal } from "@/types/holding";
 import { formatCurrency } from "@/lib/utils";
-import { motion } from "framer-motion";
+import { MotionConfig, motion } from "framer-motion";
 
 interface HoldingSummaryCardsProps {
   holdings: Holding[];
@@ -14,26 +14,34 @@ interface HoldingSummaryCardsProps {
 }
 
 const containerVariants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1,
-    },
-  },
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.05 } },
 };
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 20 },
+  hidden: { opacity: 0, y: 8 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: {
-      duration: 0.4,
-      ease: "easeOut" as const,
-    },
+    transition: { duration: 0.25, ease: "easeOut" as const },
   },
 };
+
+const GAIN_TEXT = "text-emerald-700 dark:text-emerald-400";
+const LOSS_TEXT = "text-rose-700 dark:text-rose-400";
+
+/** "+" / "−" prefix so gains and losses don't rely on color alone. */
+function signOf(value: number) {
+  if (value > 0) return "+";
+  if (value < 0) return "\u2212";
+  return "";
+}
+
+function toneOf(value: number) {
+  if (value > 0) return GAIN_TEXT;
+  if (value < 0) return LOSS_TEXT;
+  return "text-foreground";
+}
 
 export default function HoldingSummaryCards({
   holdings,
@@ -92,120 +100,113 @@ export default function HoldingSummaryCards({
 
   const maskValue = () => "••••••";
 
+  const grid = "grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4";
+
   if (isLoading) {
     return (
-      <div className="grid grid-cols-1 gap-3 sm:gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <ul className={grid} aria-busy aria-label="Loading portfolio summary">
         {Array.from({ length: 4 }).map((_, i) => (
-          <Card key={i} className="animate-pulse overflow-hidden glass-card border-glow-hover rounded-2xl">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-4 sm:px-5 pt-4 sm:pt-5">
-              <div className="h-3 sm:h-4 w-16 sm:w-24 bg-muted/80 rounded-md" />
-              <div className="h-8 w-8 bg-muted/80 rounded-lg" />
-            </CardHeader>
-            <CardContent className="px-4 sm:px-5 pb-4 sm:pb-5">
-              <div className="h-6 sm:h-8 w-20 sm:w-32 bg-muted/80 rounded-md mb-2" />
-              <div className="h-3 w-12 sm:w-16 bg-muted/60 rounded" />
-            </CardContent>
-          </Card>
+          <li
+            key={i}
+            className="flex min-h-[124px] flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4 shadow-xs"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <Skeleton className="h-4 w-20" />
+              <Skeleton className="size-8 rounded-lg" />
+            </div>
+            <div className="space-y-2">
+              <Skeleton className="h-8 w-28" />
+              <Skeleton className="h-3 w-20" />
+            </div>
+          </li>
         ))}
-      </div>
+      </ul>
     );
   }
 
+  const valueChange = totalInvested > 0 ? (totalCurrent / totalInvested - 1) * 100 : null;
+  const PlIcon = totalRealized > 0 ? ArrowUpRight : totalRealized < 0 ? ArrowDownRight : Minus;
+
   const cards = [
     {
-      title: "Total Invested",
+      title: "Total invested",
       value: hideValues ? maskValue() : formatCurrency(totalInvested, primaryCurrency),
       icon: Wallet,
+      tone: "text-chart-5 bg-chart-5/10",
       valueColor: "text-foreground",
       helper: `${holdingsCount} asset${holdingsCount === 1 ? "" : "s"} tracked`,
     },
     {
-      title: "Current Value",
+      title: "Current value",
       value: hideValues ? maskValue() : formatCurrency(totalCurrent, primaryCurrency),
-      icon: DollarSign,
+      icon: PiggyBank,
+      tone: "text-primary bg-primary/10",
       valueColor: "text-foreground",
-      helper: hideValues
-        ? "—"
-        : totalInvested > 0
-          ? `${((totalCurrent / totalInvested - 1) * 100).toFixed(2)}% vs invested`
-          : "—",
+      helper:
+        hideValues || valueChange === null
+          ? "—"
+          : `${signOf(valueChange)}${Math.abs(valueChange).toFixed(2)}% vs invested`,
     },
     {
-      title: "Profit / Loss",
+      title: "Profit / loss",
       value: hideValues
         ? maskValue()
-        : `${totalRealized > 0 ? "+" : ""}${formatCurrency(Math.abs(totalRealized), primaryCurrency)}`,
-      icon: totalRealized >= 0 ? ArrowUpRight : ArrowDownRight,
-      valueColor:
-        hideValues
-          ? "text-foreground"
-          : totalRealized >= 0
-            ? "text-emerald-600 dark:text-emerald-400"
-            : "text-destructive",
-      iconSemantic: totalRealized >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive",
-      helper: primaryCurrency,
+        : `${signOf(totalRealized)}${formatCurrency(Math.abs(totalRealized), primaryCurrency)}`,
+      icon: PlIcon,
+      tone: hideValues
+        ? "text-muted-foreground bg-muted"
+        : totalRealized >= 0
+          ? "text-emerald-700 bg-emerald-500/10 dark:text-emerald-400"
+          : "text-rose-700 bg-rose-500/10 dark:text-rose-400",
+      valueColor: hideValues ? "text-foreground" : toneOf(totalRealized),
+      helper: hideValues ? "—" : `Total ${totalRealized >= 0 ? "gain" : "loss"} in ${primaryCurrency}`,
     },
     {
-      title: "Return Rate",
-      value: hideValues ? maskValue() : `${totalPercent > 0 ? "+" : ""}${totalPercent.toFixed(2)}%`,
-      icon: TrendingUp,
-      valueColor:
-        hideValues
-          ? "text-foreground"
-          : totalPercent >= 0
-            ? "text-emerald-600 dark:text-emerald-400"
-            : "text-destructive",
-      iconSemantic: totalPercent >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive",
-      helper:
-        hideValues
-          ? "—"
-          : totalPercent >= 0
-            ? "Gaining ground"
-            : "Losing ground",
+      title: "Return rate",
+      value: hideValues ? maskValue() : `${signOf(totalPercent)}${Math.abs(totalPercent).toFixed(2)}%`,
+      icon: Percent,
+      tone: "text-chart-4 bg-chart-4/10",
+      valueColor: hideValues ? "text-foreground" : toneOf(totalPercent),
+      helper: hideValues ? "—" : "Profit / loss vs invested",
     },
   ];
 
   return (
-    <motion.div
-      className="grid gap-3 sm:gap-4 grid-cols-1 md:grid-cols-2 lg:grid-cols-4"
-      variants={containerVariants}
-      initial="hidden"
-      animate="visible"
-    >
-      {cards.map((card) => {
-        const Icon = card.icon;
-        const iconColor =
-          "iconSemantic" in card && card.iconSemantic
-            ? card.iconSemantic
-            : "text-muted-foreground";
-        return (
-          <motion.div key={card.title} variants={cardVariants}>
-            <Card className="relative overflow-hidden glass-card border-glow-hover rounded-2xl transition-all duration-300 group h-full">
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2 px-4 sm:px-5 pt-4 sm:pt-5 relative">
-                <CardTitle className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider truncate pr-1 text-muted-foreground">
+    <MotionConfig reducedMotion="user">
+      <motion.ul
+        className={grid}
+        variants={containerVariants}
+        initial="hidden"
+        animate="visible"
+      >
+        {cards.map((card) => {
+          const Icon = card.icon;
+          return (
+            <motion.li
+              key={card.title}
+              variants={cardVariants}
+              className="flex min-h-[124px] min-w-0 flex-col justify-between gap-3 rounded-xl border border-border bg-card p-4 shadow-xs"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="truncate text-xs font-medium text-muted-foreground sm:text-sm">
                   {card.title}
-                </CardTitle>
-                <div className="p-2 rounded-xl bg-muted/70 ring-1 ring-border/40 transition-transform duration-300 group-hover:scale-105">
-                  <Icon className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${iconColor} shrink-0`} />
-                </div>
-              </CardHeader>
-
-              <CardContent className="px-4 sm:px-5 pb-4 sm:pb-5 relative">
-                <div
-                  className={`text-lg sm:text-xl lg:text-2xl font-bold tracking-tight break-words ${card.valueColor}`}
+                </span>
+                <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${card.tone}`}>
+                  <Icon className="size-4" aria-hidden />
+                </span>
+              </div>
+              <div className="min-w-0 space-y-1">
+                <p
+                  className={`break-words text-lg font-bold leading-7 tracking-tight tabular-nums sm:text-2xl sm:leading-8 ${card.valueColor}`}
                 >
                   {card.value}
-                </div>
-                {card.helper && (
-                  <p className="mt-1.5 text-[11px] text-muted-foreground truncate">
-                    {card.helper}
-                  </p>
-                )}
-              </CardContent>
-            </Card>
-          </motion.div>
-        );
-      })}
-    </motion.div>
+                </p>
+                <p className="truncate text-xs text-muted-foreground">{card.helper}</p>
+              </div>
+            </motion.li>
+          );
+        })}
+      </motion.ul>
+    </MotionConfig>
   );
 }

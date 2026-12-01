@@ -2,7 +2,6 @@
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { cn } from "cn";
 
 interface CalendarMonthNavProps {
   label: string;
@@ -21,36 +20,38 @@ export default function CalendarMonthNav({
 }: CalendarMonthNavProps) {
   return (
     <div className="flex items-center justify-between gap-3">
-      <div className="flex items-center gap-2 sm:gap-3">
+      <div className="flex items-center gap-1 sm:gap-2">
         <Button
           type="button"
           variant="outline"
-          size="icon"
-          className="h-8 w-8 shrink-0"
+          size="icon-lg"
+          className="cursor-pointer"
           onClick={onPrev}
           aria-label="Previous month"
         >
-          <ChevronLeft className="h-4 w-4" />
+          <ChevronLeft className="size-4" aria-hidden />
         </Button>
-        <h2 className="min-w-[9ch] text-center text-base sm:text-lg font-semibold tracking-tight tabular-nums">
+        <h2
+          className="min-w-[10ch] text-center text-base font-semibold tracking-tight tabular-nums sm:text-lg"
+          aria-live="polite"
+        >
           {label}
         </h2>
         <Button
           type="button"
           variant="outline"
-          size="icon"
-          className="h-8 w-8 shrink-0"
+          size="icon-lg"
+          className="cursor-pointer"
           onClick={onNext}
           aria-label="Next month"
         >
-          <ChevronRight className="h-4 w-4" />
+          <ChevronRight className="size-4" aria-hidden />
         </Button>
       </div>
       <Button
         type="button"
-        variant="ghost"
-        size="sm"
-        className={cn("h-8 px-3 text-xs font-medium", isCurrentMonth && "text-muted-foreground")}
+        variant="outline"
+        className="h-10 cursor-pointer px-4"
         onClick={onToday}
         disabled={isCurrentMonth}
       >

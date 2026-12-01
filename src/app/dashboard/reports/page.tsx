@@ -1,11 +1,11 @@
 "use client";
 
-import { useReportsData } from "./hooks/useReportsData";
-import { DateRangeFilter } from "./components/DateRangeFilter";
-import { OverviewStatsGrid } from "./components/OverviewStatsGrid";
-import { EngagementSection } from "./components/EngagementSection";
-import { TopUsersSection } from "./components/TopUsersSection";
-import { TopPostsSection } from "./components/TopPostsSection";
+import { useReportsData } from "@/app/dashboard/reports/hooks/useReportsData";
+import { DateRangeFilter } from "@/app/dashboard/reports/components/DateRangeFilter";
+import { OverviewStatsGrid } from "@/app/dashboard/reports/components/OverviewStatsGrid";
+import { EngagementSection } from "@/app/dashboard/reports/components/EngagementSection";
+import { TopUsersSection } from "@/app/dashboard/reports/components/TopUsersSection";
+import { TopPostsSection } from "@/app/dashboard/reports/components/TopPostsSection";
 
 export default function ReportsPage() {
   const {
@@ -28,25 +28,22 @@ export default function ReportsPage() {
   } = useReportsData();
 
   return (
-    <div className="flex flex-col gap-6 w-full">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-foreground">
-            Reports
-          </h1>
-          <p className="text-sm text-muted-foreground mt-0.5">
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <div className="min-w-0 space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Reports</h1>
+          <p className="text-sm text-muted-foreground">
             Platform-wide statistics on users, content, and engagement.
           </p>
         </div>
-      </div>
-
-      <DateRangeFilter
-        startDate={startDate}
-        endDate={endDate}
-        onStartDateChange={setStartDate}
-        onEndDateChange={setEndDate}
-        onReset={resetDateRange}
-      />
+        <DateRangeFilter
+          startDate={startDate}
+          endDate={endDate}
+          onStartDateChange={setStartDate}
+          onEndDateChange={setEndDate}
+          onReset={resetDateRange}
+        />
+      </header>
 
       <OverviewStatsGrid overview={overview} isLoading={isLoadingOverview} />
 

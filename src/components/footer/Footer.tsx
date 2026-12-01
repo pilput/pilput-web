@@ -8,7 +8,7 @@ const navColumns = [
     heading: "Platform",
     links: [
       { href: "/blog", label: "Blog" },
-      { href: "/explore", label: "Explore" },
+      { href: "/blog", label: "Explore" },
       { href: "/register", label: "Start writing" },
       { href: "/guilds", label: "Guilds" },
       { href: "/chat", label: "AI Chat" },
@@ -28,7 +28,7 @@ const navColumns = [
       { href: "/terms", label: "Terms of Service" },
     ],
   },
-];
+] as const;
 
 const socials = [
   { href: "https://github.com/pilput", label: "GitHub", icon: GitHubIcon },
@@ -46,7 +46,6 @@ const Footer = () => {
 
   return (
     <footer className="relative border-t border-border/60 bg-background overflow-hidden">
-
       <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14 sm:py-16">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1fr]">
           <div className="space-y-5">
@@ -78,7 +77,7 @@ const Footer = () => {
               </p>
               <ul className="space-y-2.5">
                 {col.links.map((link) => (
-                  <li key={link.href}>
+                  <li key={link.label}>
                     <Link
                       href={link.href}
                       className="text-sm text-muted-foreground hover:text-foreground transition-colors hover:underline underline-offset-4 decoration-primary/40"

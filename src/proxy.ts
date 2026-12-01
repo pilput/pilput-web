@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
   ACCESS_TOKEN_COOKIE,
-  REFRESH_TOKEN_COOKIE,
+  SESSION_COOKIE,
   hasSessionCookies,
 } from "@/utils/Auth";
 
@@ -14,7 +14,7 @@ import {
 export function proxy(request: NextRequest) {
   const loggedIn = hasSessionCookies(
     request.cookies.get(ACCESS_TOKEN_COOKIE)?.value,
-    request.cookies.get(REFRESH_TOKEN_COOKIE)?.value,
+    request.cookies.get(SESSION_COOKIE)?.value,
   );
 
   if (loggedIn) {

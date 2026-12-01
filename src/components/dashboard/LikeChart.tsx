@@ -1,7 +1,7 @@
-"use client"
+"use client";
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
+import { useRouter } from "next/navigation";
 import { format, startOfMonth, subMonths } from "date-fns"
 import { Heart } from "lucide-react"
 import { Bar, BarChart, CartesianGrid, XAxis, ResponsiveContainer, Tooltip } from "recharts"
@@ -10,7 +10,6 @@ import {
   Card,
   CardContent,
   CardDescription,
-  CardFooter,
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
@@ -76,16 +75,22 @@ function LikesTooltip({ active, payload }: LikesTooltipProps) {
   const key = row?.monthKey
   const count = row?.count ?? 0
   return (
-    <div className="rounded-md border bg-background px-3 py-2 text-sm">
-      <p className="font-medium">
+    <div className="rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+      <p className="font-medium text-muted-foreground">
         {key ? formatMonthLabel(key) : "Month"}
       </p>
-      <p className="text-muted-foreground">
+      <p className="mt-0.5 font-semibold tabular-nums">
         {count.toLocaleString()} {count === 1 ? "like" : "likes"}
       </p>
     </div>
   )
 }
+
+const MONTH_OPTIONS = [
+  { value: "6", label: "Last 6 months" },
+  { value: "12", label: "Last 12 months" },
+  { value: "24", label: "Last 24 months" },
+]
 
 export default function LikeChart() {
   const router = useRouter()
@@ -162,79 +167,102 @@ export default function LikeChart() {
   }, [months, router])
 
   const totalLikes = chartData.reduce((sum, row) => sum + row.count, 0)
+  const bestMonth = chartData.reduce<{ monthKey: string; count: number } | null>(
+    (best, row) => (row.count > (best?.count ?? 0) ? row : best),
+    null,
+  )
 
   return (
-    <Card className="glass-card border-glow-hover rounded-2xl overflow-hidden transition-all duration-300">
-      <CardHeader className="flex flex-col gap-4 space-y-0 sm:flex-row sm:items-center sm:justify-between border-b border-border/50 py-5">
-        <div className="space-y-1">
-          <CardTitle className="flex items-center gap-2">
-            <Heart className="h-5 w-5 text-rose-500" aria-hidden />
-            My Likes by Month
+    <Card className="h-full min-h-[420px] gap-0 rounded-xl py-0">
+      <CardHeader className="flex flex-col gap-3 border-b border-border py-4">
+        <div className="min-w-0 space-y-1">
+          <CardTitle className="flex items-center gap-2 text-base font-semibold">
+            <Heart className="size-4 text-rose-600 dark:text-rose-400" aria-hidden />
+            Likes by month
           </CardTitle>
-          <CardDescription>
-            Likes received on your posts, grouped by calendar month
+          <CardDescription className="text-sm">
+            Likes received on your posts
           </CardDescription>
         </div>
         <Select
           value={String(months)}
-          onValueChange={(v) => setMonths(Number(v))}
+          onValueChange={(v) => v !== null && setMonths(Number(v))}
+          items={MONTH_OPTIONS}
         >
-          <SelectTrigger
-            className="w-[160px]"
-            aria-label="Number of months to show"
-          >
+          <SelectTrigger className="h-9 w-full cursor-pointer" aria-label="Number of months to show">
             <SelectValue placeholder="Range" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="6">Last 6 months</SelectItem>
-            <SelectItem value="12">Last 12 months</SelectItem>
-            <SelectItem value="24">Last 24 months</SelectItem>
+            {MONTH_OPTIONS.map((option) => (
+              <SelectItem key={option.value} value={option.value} className="cursor-pointer">
+                {option.label}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </CardHeader>
-      <CardContent className="pt-6">
-        {isLoading ? (
-          <div className="flex h-[300px] items-center justify-center">
-            <Skeleton className="h-[260px] w-[95%] rounded-lg" />
-          </div>
-        ) : (
-          <ResponsiveContainer width="100%" height={300}>
-            <BarChart data={chartData}>
-              <CartesianGrid vertical={false} />
-              <XAxis
-                dataKey="monthKey"
-                tickLine={false}
-                tickMargin={10}
-                axisLine={false}
-                tickFormatter={(value: string) => formatMonthShort(value)}
-              />
-              <Tooltip cursor={false} content={<LikesTooltip />} />
-              <Bar
-                dataKey="count"
-                name="Likes"
-                fill="var(--chart-1)"
-                radius={4}
-              />
-            </BarChart>
-          </ResponsiveContainer>
-        )}
-      </CardContent>
-      <CardFooter className="flex-col items-start gap-2 text-sm">
-        <div className="font-medium leading-none">
+
+      <CardContent className="flex flex-1 flex-col gap-4 px-4 py-4">
+        <div>
           {isLoading ? (
-            <Skeleton className="h-4 w-48" />
+            <Skeleton className="h-8 w-24" />
+          ) : (
+            <p className="text-2xl font-bold leading-8 tracking-tight tabular-nums text-foreground">
+              {totalLikes.toLocaleString()}
+            </p>
+          )}
+          <p className="text-xs text-muted-foreground">
+            {totalLikes === 1 ? "like" : "likes"} in the last {months} months
+          </p>
+        </div>
+
+        <div className="relative min-h-[200px] flex-1" aria-busy={isLoading}>
+          {isLoading ? (
+            <Skeleton className="absolute inset-0 rounded-lg" />
+          ) : totalLikes === 0 ? (
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border px-4 text-center">
+              <p className="text-sm font-medium text-foreground">No likes yet</p>
+              <p className="text-xs text-muted-foreground">Likes on your posts will show up here.</p>
+            </div>
           ) : (
             <>
-              {totalLikes.toLocaleString()}{" "}
-              {totalLikes === 1 ? "like" : "likes"} in this period
+              <p className="sr-only">
+                {`${totalLikes} likes in the last ${months} months`}
+                {bestMonth ? `, most in ${formatMonthLabel(bestMonth.monthKey)} with ${bestMonth.count}.` : "."}
+              </p>
+              <div className="absolute inset-0">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={chartData} margin={{ left: 0, right: 0, top: 4, bottom: 0 }}>
+                    <CartesianGrid vertical={false} stroke="var(--border)" />
+                    <XAxis
+                      dataKey="monthKey"
+                      tickLine={false}
+                      tickMargin={8}
+                      axisLine={false}
+                      minTickGap={8}
+                      tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
+                      tickFormatter={(value: string) => formatMonthShort(value)}
+                    />
+                    <Tooltip
+                      cursor={{ fill: "var(--muted)", opacity: 0.6 }}
+                      content={<LikesTooltip />}
+                    />
+                    <Bar dataKey="count" name="Likes" fill="var(--chart-1)" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
             </>
           )}
         </div>
-        <p className="leading-none text-muted-foreground">
-          Months without likes appear as zero so the timeline stays complete.
-        </p>
-      </CardFooter>
+
+        {!isLoading && bestMonth && (
+          <p className="text-xs text-muted-foreground">
+            Best month:{" "}
+            <span className="font-medium text-foreground">{formatMonthLabel(bestMonth.monthKey)}</span>{" "}
+            ({bestMonth.count.toLocaleString()})
+          </p>
+        )}
+      </CardContent>
     </Card>
   )
 }
-

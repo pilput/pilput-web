@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { format } from "date-fns";
-import { ArrowLeft, CalendarRange, Coins, Users } from "lucide-react";
+import { Coins, Database, TicketPercent, TrendingUp, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import CalendarMonthNav from "@/components/dashboard/holdings/calendar/CalendarMonthNav";
 import CorporateActionCalendarGrid from "@/components/dashboard/holdings/calendar/CorporateActionCalendarGrid";
@@ -20,50 +22,59 @@ const MONTH_LABELS = [
   "July", "August", "September", "October", "November", "December",
 ];
 
+const noopSubscribe = () => () => {};
+
+/** Today's "yyyy-MM-dd" in the viewer's timezone; null on the server and during hydration. */
+function useTodayKey() {
+  return useSyncExternalStore(
+    noopSubscribe,
+    () => format(new Date(), "yyyy-MM-dd"),
+    () => null,
+  );
+}
+
 export default function CorporateActionsCalendarPage() {
   const { actions, isLoading, cached, fetchCalendar } = useCorporateActionsStore();
 
-  const now = useMemo(() => new Date(), []);
-  const [appliedMonth, setAppliedMonth] = useState(now.getMonth() + 1);
-  const [appliedYear, setAppliedYear] = useState(now.getFullYear());
+  const todayKey = useTodayKey();
+  const [period, setPeriod] = useState<{ month: number; year: number } | null>(null);
   const [typeFilter, setTypeFilter] = useState<TypeFilter>("all");
-  const [selectedDate, setSelectedDate] = useState<string | null>(
-    format(now, "yyyy-MM-dd")
-  );
+  // undefined = "not chosen yet", which defaults to today once the client clock is known.
+  const [pickedDate, setPickedDate] = useState<string | null | undefined>(undefined);
+
+  const todayMonth = todayKey ? Number(todayKey.slice(5, 7)) : null;
+  const todayYear = todayKey ? Number(todayKey.slice(0, 4)) : null;
+  const appliedMonth = period?.month ?? todayMonth;
+  const appliedYear = period?.year ?? todayYear;
+  const selectedDate = pickedDate === undefined ? todayKey : pickedDate;
 
   useEffect(() => {
+    if (appliedMonth == null || appliedYear == null) return;
     fetchCalendar({ month: appliedMonth, year: appliedYear });
   }, [appliedMonth, appliedYear, fetchCalendar]);
 
   function applyPeriod(m: number, y: number) {
-    setAppliedMonth(m);
-    setAppliedYear(y);
-
-    const today = new Date();
-    const isCurrentMonth = today.getFullYear() === y && today.getMonth() + 1 === m;
-    setSelectedDate(
-      isCurrentMonth ? format(today, "yyyy-MM-dd") : format(new Date(y, m - 1, 1), "yyyy-MM-dd")
-    );
+    setPeriod({ month: m, year: y });
+    const isTodayMonth = todayMonth === m && todayYear === y;
+    setPickedDate(isTodayMonth ? todayKey : format(new Date(y, m - 1, 1), "yyyy-MM-dd"));
   }
 
   function handlePrevMonth() {
-    const m = appliedMonth === 1 ? 12 : appliedMonth - 1;
-    const y = appliedMonth === 1 ? appliedYear - 1 : appliedYear;
-    applyPeriod(m, y);
+    if (appliedMonth == null || appliedYear == null) return;
+    applyPeriod(appliedMonth === 1 ? 12 : appliedMonth - 1, appliedMonth === 1 ? appliedYear - 1 : appliedYear);
   }
 
   function handleNextMonth() {
-    const m = appliedMonth === 12 ? 1 : appliedMonth + 1;
-    const y = appliedMonth === 12 ? appliedYear + 1 : appliedYear;
-    applyPeriod(m, y);
+    if (appliedMonth == null || appliedYear == null) return;
+    applyPeriod(appliedMonth === 12 ? 1 : appliedMonth + 1, appliedMonth === 12 ? appliedYear + 1 : appliedYear);
   }
 
   function handleToday() {
-    applyPeriod(now.getMonth() + 1, now.getFullYear());
+    if (todayMonth == null || todayYear == null) return;
+    applyPeriod(todayMonth, todayYear);
   }
 
-  const isCurrentMonth =
-    appliedMonth === now.getMonth() + 1 && appliedYear === now.getFullYear();
+  const isCurrentMonth = appliedMonth === todayMonth && appliedYear === todayYear;
 
   const filteredActions = useMemo<CorporateActionItem[]>(
     () => (typeFilter === "all" ? actions : actions.filter((a) => a.type === typeFilter)),
@@ -83,119 +94,126 @@ export default function CorporateActionsCalendarPage() {
   const stats = useMemo(() => {
     const dividendCount = filteredActions.filter((a) => a.type === "dividend").length;
     const rupsCount = filteredActions.filter((a) => a.type === "rups").length;
-    return { dividendCount, rupsCount };
+    const rightIssueCount = filteredActions.filter((a) => a.type === "right_issue").length;
+    return { dividendCount, rupsCount, rightIssueCount };
   }, [filteredActions]);
 
   const monthLabel =
-    appliedMonth >= 1 && appliedMonth <= 12
-      ? `${MONTH_LABELS[appliedMonth - 1]} ${appliedYear}`
-      : `${appliedMonth}/${appliedYear}`;
+    appliedMonth == null || appliedYear == null
+      ? ""
+      : appliedMonth >= 1 && appliedMonth <= 12
+        ? `${MONTH_LABELS[appliedMonth - 1]} ${appliedYear}`
+        : `${appliedMonth}/${appliedYear}`;
+
+  const ready = appliedMonth != null && appliedYear != null;
 
   return (
-    <div className="flex w-full flex-col gap-6 sm:gap-8">
-      {/* Header */}
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="shrink-0 -ml-2"
-              render={
-                <Link
-                  href="/dashboard/holdings/overview"
-                  aria-label="Back to overview"
-                />
-              }
-              nativeButton={false}
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-            <div className="min-w-0">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight truncate">
-                Corporate Actions Calendar
-              </h1>
-              <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">
-                Dividend ex-dates and RUPS meetings for stocks on the IDX
-                exchange.
-              </p>
-            </div>
-          </div>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+      {/* Page header */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+            Corporate actions
+          </h1>
+          <p className="text-sm text-muted-foreground">
+            Dividend ex-dates, RUPS meetings and right issues for stocks on the IDX exchange.
+          </p>
         </div>
-
-        {/* Month nav */}
-        <CalendarMonthNav
-          label={monthLabel}
-          isCurrentMonth={isCurrentMonth}
-          onPrev={handlePrevMonth}
-          onNext={handleNextMonth}
-          onToday={handleToday}
+        <Button
+          variant="outline"
+          className="h-10 cursor-pointer self-start sm:self-auto"
+          nativeButton={false}
+          render={
+            <Link href="/dashboard/holdings/overview">
+              <TrendingUp className="size-4" aria-hidden />
+              Portfolio overview
+            </Link>
+          }
         />
+      </header>
 
-        {/* Type filter + stats */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <Tabs
-            value={typeFilter}
-            onValueChange={(v) => setTypeFilter(v as TypeFilter)}
-          >
-            <TabsList>
-              <TabsTrigger value="all">All</TabsTrigger>
-              <TabsTrigger value="dividend">Dividends</TabsTrigger>
-              <TabsTrigger value="rups">RUPS</TabsTrigger>
+      {/* Toolbar: month nav + type filter + counts */}
+      <div className="flex flex-col gap-3 rounded-xl border border-border bg-card p-3 shadow-xs sm:p-4">
+        {ready ? (
+          <CalendarMonthNav
+            label={monthLabel}
+            isCurrentMonth={isCurrentMonth}
+            onPrev={handlePrevMonth}
+            onNext={handleNextMonth}
+            onToday={handleToday}
+          />
+        ) : (
+          <Skeleton className="h-10 w-full" />
+        )}
+
+        <div className="flex flex-col gap-3 border-t border-border pt-3 sm:flex-row sm:items-center sm:justify-between">
+          <Tabs value={typeFilter} onValueChange={(v) => setTypeFilter(v as TypeFilter)}>
+            <TabsList aria-label="Filter by event type">
+              <TabsTrigger value="all" className="cursor-pointer">All</TabsTrigger>
+              <TabsTrigger value="dividend" className="cursor-pointer">Dividends</TabsTrigger>
+              <TabsTrigger value="rups" className="cursor-pointer">RUPS</TabsTrigger>
+              <TabsTrigger value="right_issue" className="cursor-pointer">Right issues</TabsTrigger>
             </TabsList>
           </Tabs>
 
-          <div className="flex flex-wrap gap-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background px-3 py-1 text-xs font-medium">
-              <Coins className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-              {stats.dividendCount} dividend
-              {stats.dividendCount === 1 ? "" : "s"}
-            </div>
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background px-3 py-1 text-xs font-medium">
-              <Users className="h-3.5 w-3.5 text-violet-600 dark:text-violet-400" />
-              {stats.rupsCount} RUPS
-            </div>
+          <ul className="flex flex-wrap gap-2 text-xs font-medium" aria-label="Events this month">
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">
+              <Coins className="size-3.5 text-emerald-700 dark:text-emerald-400" aria-hidden />
+              <span className="tabular-nums">{stats.dividendCount}</span> dividend{stats.dividendCount === 1 ? "" : "s"}
+            </li>
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">
+              <Users className="size-3.5 text-violet-700 dark:text-violet-400" aria-hidden />
+              <span className="tabular-nums">{stats.rupsCount}</span> RUPS
+            </li>
+            <li className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1">
+              <TicketPercent className="size-3.5 text-amber-700 dark:text-amber-400" aria-hidden />
+              <span className="tabular-nums">{stats.rightIssueCount}</span> right issue{stats.rightIssueCount === 1 ? "" : "s"}
+            </li>
             {cached && (
-              <div className="inline-flex items-center gap-1.5 rounded-full border border-border/60 bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
-                <CalendarRange className="h-3.5 w-3.5" />
+              <li
+                className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1 text-muted-foreground"
+                title="Served from cache"
+              >
+                <Database className="size-3.5" aria-hidden />
                 Cached
-              </div>
+              </li>
             )}
-          </div>
+          </ul>
         </div>
       </div>
 
       {/* Calendar + day panel */}
-      <div className="grid gap-4 md:gap-5 lg:grid-cols-3">
-        <div
-          className={cn(
-            "lg:col-span-2 min-w-0 transition-opacity relative",
-            isLoading && "opacity-60 pointer-events-none",
+      <div className="grid gap-4 lg:grid-cols-3 lg:gap-6">
+        <div className="relative min-w-0 lg:col-span-2" aria-busy={isLoading || !ready}>
+          {!ready ? (
+            <Skeleton className="h-[440px] w-full rounded-xl sm:h-[580px]" />
+          ) : (
+            <>
+              <div className={cn("motion-safe:transition-opacity motion-safe:duration-200", isLoading && "pointer-events-none opacity-60")}>
+                <CorporateActionCalendarGrid
+                  month={appliedMonth}
+                  year={appliedYear}
+                  actionsByDate={actionsByDate}
+                  selectedDate={selectedDate}
+                  onSelectDate={setPickedDate}
+                  today={todayKey ?? undefined}
+                />
+              </div>
+              {isLoading && (
+                <div
+                  className="absolute inset-0 z-10 flex items-center justify-center"
+                  role="status"
+                >
+                  <span className="inline-flex items-center gap-2 rounded-lg border border-border bg-popover px-3 py-2 text-sm text-popover-foreground shadow-md">
+                    <span className="size-4 rounded-full border-2 border-muted-foreground/30 border-t-primary motion-safe:animate-spin" aria-hidden />
+                    Loading events…
+                  </span>
+                </div>
+              )}
+            </>
           )}
-          aria-busy={isLoading}
-        >
-          {isLoading && (
-            <div
-              className="absolute inset-0 z-10 flex items-center justify-center gap-2 text-sm text-muted-foreground"
-              role="status"
-              aria-label="Loading corporate actions"
-            >
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-muted-foreground/30 border-t-primary" />
-              Loading…
-            </div>
-          )}
-          <CorporateActionCalendarGrid
-            month={appliedMonth}
-            year={appliedYear}
-            actionsByDate={actionsByDate}
-            selectedDate={selectedDate}
-            onSelectDate={setSelectedDate}
-          />
         </div>
-        <CorporateActionDayPanel
-          date={selectedDate}
-          actions={selectedActions}
-        />
+        <CorporateActionDayPanel date={selectedDate} actions={selectedActions} />
       </div>
     </div>
   );

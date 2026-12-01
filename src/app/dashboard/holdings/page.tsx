@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { holdingFormSchema } from "@/lib/validation";
 import HoldingHeader from "@/components/dashboard/holdings/HoldingHeader";
@@ -13,6 +13,12 @@ import { useHoldingsStore } from "@/stores/holdingsStore";
 import type { Holding } from "@/types/holding";
 import { Button } from "@/components/ui/button";
 import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
   Card,
   CardContent,
   CardDescription,
@@ -20,12 +26,14 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import {
-  PlusCircle,
+  Plus,
   Copy,
   Eye,
   EyeOff,
   Download,
+  MoreHorizontal,
   RefreshCw,
+  Wallet,
 } from "lucide-react";
 
 const DEFAULT_CURRENCY = "IDR";
@@ -53,72 +61,87 @@ const HeaderActions = ({
 }: HeaderActionsProps) => {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <div className="inline-flex items-center gap-1 rounded-xl border border-border/60 bg-card/60 p-1 dark:bg-muted/20">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 gap-1.5 text-xs sm:text-sm hover:bg-muted/80 rounded-lg transition-colors"
-          onClick={onSyncPrices}
-          disabled={isSyncing}
-          title="Fetch latest prices for holdings with symbols (current calendar month)"
-          aria-label="Sync latest prices"
-        >
-          <RefreshCw
-            className={`w-3.5 h-3.5 ${isSyncing ? "animate-spin" : ""}`}
-          />
-          <span className="hidden md:inline">Sync</span>
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 gap-1.5 text-xs sm:text-sm hover:bg-muted/80 rounded-lg transition-colors"
-          onClick={onOpenDuplicate}
-          title="Duplicate holdings to another month"
-          aria-label="Duplicate holdings"
-        >
-          <Copy className="w-3.5 h-3.5" />
-          <span className="hidden md:inline">Duplicate</span>
-        </Button>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 gap-1.5 text-xs sm:text-sm hover:bg-muted/80 rounded-lg transition-colors"
-          onClick={onExportCsv}
-          disabled={!canExport}
-          title={
-            canExport
-              ? "Export visible holdings to CSV"
-              : "No holdings to export for this period"
-          }
-          aria-label="Export holdings to CSV"
-        >
-          <Download className="w-3.5 h-3.5" />
-          <span className="hidden md:inline">Export</span>
-        </Button>
-        <div className="mx-0.5 h-5 w-px bg-border/70" />
-        <Button
-          variant="ghost"
-          size="icon"
-          className="h-8 w-8 shrink-0 hover:bg-muted/80 rounded-lg transition-colors"
-          onClick={onToggleHide}
-          title={hideValues ? "Show values" : "Hide values"}
-          aria-label={hideValues ? "Show values" : "Hide values"}
-        >
-          {hideValues ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-        </Button>
-      </div>
       <Button
-        size="sm"
-        className="h-9 flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm font-semibold"
-        onClick={onOpenAdd}
+        variant="outline"
+        className="h-10 cursor-pointer gap-1.5"
+        onClick={onSyncPrices}
+        disabled={isSyncing}
+        title="Fetch latest prices for holdings with symbols (current calendar month)"
+        aria-label={isSyncing ? "Syncing prices" : "Sync latest prices"}
       >
-        <PlusCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-        <span className="hidden xs:inline sm:inline">Add Holding</span>
-        <span className="xs:hidden">Add</span>
+        <RefreshCw
+          className={`size-4 ${isSyncing ? "motion-safe:animate-spin" : ""}`}
+          aria-hidden
+        />
+        <span className="hidden md:inline">{isSyncing ? "Syncing…" : "Sync prices"}</span>
+      </Button>
+      <Button
+        variant="outline"
+        className="h-10 cursor-pointer gap-1.5"
+        onClick={onToggleHide}
+        aria-pressed={hideValues}
+      >
+        {hideValues ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+        <span className="hidden md:inline">{hideValues ? "Show values" : "Hide values"}</span>
+        <span className="sr-only md:hidden">{hideValues ? "Show values" : "Hide values"}</span>
+      </Button>
+      {/* Less frequent actions live in an overflow menu to keep the header to one row. */}
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button
+              variant="outline"
+              size="icon"
+              className="size-10 shrink-0 cursor-pointer"
+              aria-label="More holdings actions"
+            >
+              <MoreHorizontal className="size-4" aria-hidden />
+            </Button>
+          }
+        />
+        <DropdownMenuContent align="end" className="w-56">
+          <DropdownMenuItem onClick={onOpenDuplicate} className="cursor-pointer">
+            <Copy className="size-4" aria-hidden />
+            Duplicate to another month
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={onExportCsv} disabled={!canExport} className="cursor-pointer">
+            <Download className="size-4" aria-hidden />
+            {canExport ? "Export to CSV" : "Nothing to export"}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <Button className="h-10 cursor-pointer gap-1.5" onClick={onOpenAdd}>
+        <Plus className="size-4" aria-hidden />
+        Add holding
       </Button>
     </div>
   );
 };
+
+// "Hide values" preference lives in localStorage; read it via useSyncExternalStore so SSR and
+// hydration agree (server snapshot = shown) and other tabs/pages stay in sync.
+const HIDE_VALUES_KEY = "hideHoldingValues";
+const HIDE_VALUES_EVENT = "hide-holding-values-change";
+
+function subscribeHideValues(callback: () => void) {
+  window.addEventListener("storage", callback);
+  window.addEventListener(HIDE_VALUES_EVENT, callback);
+  return () => {
+    window.removeEventListener("storage", callback);
+    window.removeEventListener(HIDE_VALUES_EVENT, callback);
+  };
+}
+
+function readHideValues() {
+  return localStorage.getItem(HIDE_VALUES_KEY) === "true";
+}
+
+function writeHideValues(value: boolean) {
+  localStorage.setItem(HIDE_VALUES_KEY, value.toString());
+  window.dispatchEvent(new Event(HIDE_VALUES_EVENT));
+}
+
+type HoldingFormErrors = Partial<Record<string, string>>;
 
 export default function HoldingsPage() {
   const {
@@ -133,6 +156,8 @@ export default function HoldingsPage() {
     syncHoldings,
     toggleExpand,
     duplicateHoldings,
+    selectedMonth,
+    selectedYear,
   } = useHoldingsStore();
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -145,13 +170,9 @@ export default function HoldingsPage() {
   const [filterYear, setFilterYear] = useState(
     new Date().getFullYear().toString()
   );
-  const [hideValues, setHideValues] = useState(() => {
-    if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("hideHoldingValues");
-      return saved === "true";
-    }
-    return false;
-  });
+  const hideValues = useSyncExternalStore(subscribeHideValues, readHideValues, () => false);
+  const [formErrors, setFormErrors] = useState<HoldingFormErrors>({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const [formData, setFormData] = useState(() => ({
     name: "",
@@ -174,12 +195,6 @@ export default function HoldingsPage() {
     fetchHoldingTypes();
   }, [fetchHoldings, fetchHoldingTypes]);
 
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("hideHoldingValues", hideValues.toString());
-    }
-  }, [hideValues]);
-
   const openAddModal = useCallback(() => {
     setEditingHolding(null);
     setFormData({
@@ -197,6 +212,7 @@ export default function HoldingsPage() {
       year: filterYear,
       notes: "",
     });
+    setFormErrors({});
     setModalOpen(true);
   }, [filterMonth, filterYear]);
 
@@ -223,19 +239,32 @@ export default function HoldingsPage() {
       year: holding.year.toString(),
       notes: holding.notes || "",
     });
+    setFormErrors({});
     setModalOpen(true);
   }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
+    if (isSubmitting) return;
+
     const result = holdingFormSchema.safeParse(formData);
     if (!result.success) {
       const firstError = result.error.issues[0];
+      const nextErrors: HoldingFormErrors = {};
+      for (const issue of result.error.issues) {
+        const field = issue.path[0];
+        if (typeof field === "string" && !nextErrors[field]) {
+          nextErrors[field] = issue.message;
+        }
+      }
+      setFormErrors(nextErrors);
       toast.error(firstError?.message ?? "Please fill in all required fields");
       return;
     }
 
+    setFormErrors({});
+    setIsSubmitting(true);
     try {
       const payload = {
         name: formData.name,
@@ -264,6 +293,8 @@ export default function HoldingsPage() {
       setModalOpen(false);
     } catch (error) {
       // Error handling is done in the store
+    } finally {
+      setIsSubmitting(false);
     }
   }
 
@@ -311,11 +342,14 @@ export default function HoldingsPage() {
     });
   }, [fetchHoldings]);
 
-  const filteredHoldings = useMemo(() => {
-    const month = parseInt(filterMonth, 10);
-    const year = parseInt(filterYear, 10);
-    return holdings.filter((holding) => holding.month === month && holding.year === year);
-  }, [filterMonth, filterYear, holdings]);
+  // Use the period that was actually fetched (store), not the picker's unapplied value.
+  const filteredHoldings = useMemo(
+    () =>
+      holdings.filter(
+        (holding) => holding.month === selectedMonth && holding.year === selectedYear,
+      ),
+    [holdings, selectedMonth, selectedYear],
+  );
 
   const handleExportCsv = useCallback(() => {
     if (typeof window === "undefined") {
@@ -374,56 +408,53 @@ export default function HoldingsPage() {
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const link = document.createElement("a");
     const url = URL.createObjectURL(blob);
-    const paddedMonth = filterMonth.padStart(2, "0");
+    const paddedMonth = String(selectedMonth).padStart(2, "0");
     link.href = url;
-    link.download = `holdings-${filterYear}-${paddedMonth}.csv`;
+    link.download = `holdings-${selectedYear}-${paddedMonth}.csv`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-  }, [filterMonth, filterYear, filteredHoldings]);
+  }, [selectedMonth, selectedYear, filteredHoldings]);
 
-  const activeMonth = parseInt(filterMonth, 10);
-  const activeYear = parseInt(filterYear, 10);
+  const holdingCount = filteredHoldings.length;
 
   return (
-    <div className="flex flex-col gap-6 w-full">
-      {/* Header Section */}
-      <div className="flex flex-col gap-4 sm:gap-5">
-        <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-          <HoldingHeader month={activeMonth} year={activeYear} />
-          <HeaderActions
-            hideValues={hideValues}
-            onToggleHide={() => setHideValues(!hideValues)}
-            onOpenDuplicate={openDuplicateModal}
-            onOpenAdd={openAddModal}
-            onExportCsv={handleExportCsv}
-            canExport={!isLoading && filteredHoldings.length > 0}
-            onSyncPrices={handleSyncPrices}
-            isSyncing={isSyncing}
-          />
-        </div>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+      {/* Page header */}
+      <header className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+        <HoldingHeader month={selectedMonth} year={selectedYear} />
+        <HeaderActions
+          hideValues={hideValues}
+          onToggleHide={() => writeHideValues(!hideValues)}
+          onOpenDuplicate={openDuplicateModal}
+          onOpenAdd={openAddModal}
+          onExportCsv={handleExportCsv}
+          canExport={!isLoading && holdingCount > 0}
+          onSyncPrices={handleSyncPrices}
+          isSyncing={isSyncing}
+        />
+      </header>
 
-        {/* Filter Section */}
-        <div className="rounded-xl border border-border/70 bg-card/60 px-3 py-2.5 sm:px-4 shadow-xs dark:bg-muted/20">
-          <HoldingFilter
-            month={filterMonth}
-            year={filterYear}
-            onMonthChange={setFilterMonth}
-            onYearChange={setFilterYear}
-            onFilter={handleFilter}
-          />
-        </div>
-      </div>
+      {/* Period filter */}
+      <section
+        aria-label="Reporting period"
+        className="rounded-xl border border-border bg-card p-3 shadow-xs sm:px-4"
+      >
+        <HoldingFilter
+          month={filterMonth}
+          year={filterYear}
+          onMonthChange={setFilterMonth}
+          onYearChange={setFilterYear}
+          onFilter={handleFilter}
+        />
+      </section>
 
-      {/* Portfolio Summary */}
-      <section>
-        <div className="flex items-center gap-3 mb-3 sm:mb-4">
-          <h2 className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground/70">
-            Portfolio Summary
-          </h2>
-          <div className="flex-1 h-px bg-border/50" />
-        </div>
+      {/* Portfolio summary */}
+      <section aria-labelledby="holdings-summary-heading">
+        <h2 id="holdings-summary-heading" className="sr-only">
+          Portfolio summary
+        </h2>
         <HoldingSummaryCards
           holdings={holdings}
           summary={summary}
@@ -432,35 +463,32 @@ export default function HoldingsPage() {
         />
       </section>
 
-      {/* Holdings Table Card */}
-      <Card className="glass-card border-glow-hover rounded-2xl overflow-hidden transition-all duration-300">
-        <CardHeader className="border-b border-border/60 py-5 px-4 sm:px-6">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0">
-              <CardTitle className="text-base sm:text-lg font-semibold tracking-tight">
-                Holdings Inventory
-              </CardTitle>
-              <CardDescription className="mt-1 text-xs sm:text-sm text-muted-foreground/90">
-                {filteredHoldings.length === 0
-                  ? "No holdings for the selected period yet."
-                  : `${filteredHoldings.length} holding${filteredHoldings.length === 1 ? "" : "s"} tracked for this period.`}
-              </CardDescription>
-            </div>
-          </div>
+      {/* Holdings table */}
+      <Card className="gap-0 rounded-xl py-0">
+        <CardHeader className="border-b border-border py-4">
+          <CardTitle className="flex items-center gap-2 text-base font-semibold">
+            <Wallet className="size-4 text-primary" aria-hidden />
+            Holdings inventory
+          </CardTitle>
+          <CardDescription className="text-sm">
+            {isLoading
+              ? "Loading holdings…"
+              : holdingCount === 0
+                ? "No holdings for this period yet."
+                : `${holdingCount} holding${holdingCount === 1 ? "" : "s"} tracked for this period.`}
+          </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <HoldingTable
-              holdings={holdings}
-              isLoading={isLoading}
-              expandedRows={expandedRows}
-              toggleExpand={toggleExpand}
-              onEdit={openEditModal}
-              hideValues={hideValues}
-              onAdd={openAddModal}
-              onResetFilter={handleResetPeriod}
-            />
-          </div>
+          <HoldingTable
+            holdings={holdings}
+            isLoading={isLoading}
+            expandedRows={expandedRows}
+            toggleExpand={toggleExpand}
+            onEdit={openEditModal}
+            hideValues={hideValues}
+            onAdd={openAddModal}
+            onResetFilter={handleResetPeriod}
+          />
         </CardContent>
       </Card>
 
@@ -472,6 +500,16 @@ export default function HoldingsPage() {
         setFormData={setFormData}
         holdingTypes={holdingTypes}
         onSubmit={handleSubmit}
+        errors={formErrors}
+        onClearError={(field) =>
+          setFormErrors((prev) => {
+            if (!prev[field]) return prev;
+            const next = { ...prev };
+            delete next[field];
+            return next;
+          })
+        }
+        isSubmitting={isSubmitting}
       />
 
       <HoldingDuplicateModal

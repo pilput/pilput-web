@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useRef } from "react";
+import { useState, useCallback, useEffect, useRef, useSyncExternalStore } from "react";
 import RandomPosts from "@/components/post/RandomPosts";
 import PostItemPulse from "@/components/post/PostItemPulse";
 import { Badge } from "@/components/ui/badge";
@@ -10,23 +10,31 @@ import Link from "next/link";
 import { cn } from "cn";
 import { BooksIllustration } from "./Illustrations";
 
+const noopSubscribe = () => () => {};
+
 export default function Community() {
   const [refreshKey, setRefreshKey] = useState(0);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const [shouldLoad, setShouldLoad] = useState(
-    () => typeof IntersectionObserver === "undefined"
+  // Hydration-safe: the server assumes IntersectionObserver exists (so it never
+  // loads eagerly); browsers without it load right away instead of observing.
+  const hasObserver = useSyncExternalStore(
+    noopSubscribe,
+    () => typeof IntersectionObserver !== "undefined",
+    () => true
   );
+  const [nearViewport, setNearViewport] = useState(false);
+  const shouldLoad = nearViewport || !hasObserver;
   const sectionRef = useRef<HTMLElement>(null);
 
   // Defer the `/api/posts/random` fetch until the feed is near the viewport,
   // so landing LCP doesn't compete with a below-the-fold API call.
   useEffect(() => {
     const el = sectionRef.current;
-    if (!el || typeof IntersectionObserver === "undefined") return;
+    if (!el || !hasObserver) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         if (entry.isIntersecting) {
-          setShouldLoad(true);
+          setNearViewport(true);
           io.disconnect();
         }
       },
@@ -34,21 +42,21 @@ export default function Community() {
     );
     io.observe(el);
     return () => io.disconnect();
-  }, []);
+  }, [hasObserver]);
 
   const handleRefresh = useCallback(() => {
-    setShouldLoad(true);
+    setNearViewport(true);
     setIsRefreshing(true);
     setRefreshKey((k) => k + 1);
     setTimeout(() => setIsRefreshing(false), 700);
   }, []);
 
   return (
-    <section ref={sectionRef} className="relative overflow-hidden bg-background py-20 sm:py-24 lg:py-28">
+    <section ref={sectionRef} className="relative overflow-clip bg-background py-20 sm:py-24 lg:py-28">
       <div className="absolute inset-x-0 top-0 h-44 bg-linear-to-b from-muted/55 to-transparent dark:from-muted/20" />
 
       <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <BooksIllustration className="pointer-events-none absolute right-8 top-8 hidden h-auto w-48 landing-reveal landing-delay-2 lg:block" />
+        <BooksIllustration className="parallax-view pointer-events-none absolute right-8 top-8 hidden h-auto w-48 landing-reveal landing-delay-2 lg:block" />
         <div className="mx-auto mb-12 flex max-w-3xl flex-col items-center text-center sm:mb-16 landing-reveal">
           <Badge
             variant="outline"

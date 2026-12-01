@@ -104,43 +104,50 @@ export default function HoldingFilter({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3"
+      className="flex flex-col flex-wrap items-stretch gap-3 sm:flex-row sm:items-center"
+      aria-label="Filter by period"
     >
-      {/* Period Selector */}
+      {/* Period selector */}
       <div className="flex items-center gap-1.5">
         <Button
           type="button"
           variant="outline"
           size="icon"
           onClick={handlePreviousMonth}
-          className="h-9 w-9 shrink-0 hover:bg-muted"
+          className="size-10 shrink-0 cursor-pointer"
           title="Previous month"
           aria-label="Previous month"
         >
-          <ChevronLeft className="w-4 h-4" />
+          <ChevronLeft className="size-4" aria-hidden />
         </Button>
 
-        <div className="flex items-center gap-1 bg-background rounded-md border border-input px-2 h-9 shadow-xs">
-          <CalendarDays className="w-4 h-4 text-muted-foreground shrink-0 ml-1" />
-          <Select value={month} onValueChange={handleMonthChange}>
+        <div className="flex h-10 min-w-0 flex-1 items-center gap-1 rounded-md border border-input bg-background px-2 shadow-xs focus-within:border-ring focus-within:ring-3 focus-within:ring-ring/50 sm:flex-initial">
+          <CalendarDays className="ml-1 size-4 shrink-0 text-muted-foreground" aria-hidden />
+          <label htmlFor="filterMonth" className="sr-only">
+            Month
+          </label>
+          <Select value={month} onValueChange={(value) => value !== null && handleMonthChange(value)} items={[...months.map((m) => ({ value: m.value, label: m.label }))]}>
             <SelectTrigger
               id="filterMonth"
-              className="h-8 border-0 bg-transparent focus:ring-0 text-sm font-medium w-[110px] sm:w-[130px]"
-              aria-label="Filter month"
+              className="h-8 w-[118px] cursor-pointer border-0 bg-transparent text-sm font-medium shadow-none focus-visible:ring-0 sm:w-[130px]"
+              aria-label="Month"
             >
               <SelectValue placeholder="Month" />
             </SelectTrigger>
             <SelectContent>
               {months.map((m) => (
-                <SelectItem key={m.value} value={m.value}>
+                <SelectItem key={m.value} value={m.value} className="cursor-pointer">
                   {m.label}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
 
-          <div className="h-4 w-px bg-border shrink-0" />
+          <div className="h-4 w-px shrink-0 bg-border" aria-hidden />
 
+          <label htmlFor="filterYear" className="sr-only">
+            Year
+          </label>
           <Input
             id="filterYear"
             type="number"
@@ -149,9 +156,8 @@ export default function HoldingFilter({
             inputMode="numeric"
             value={year}
             onChange={(e) => handleYearChange(e.target.value)}
-            className="w-20 h-8 border-0 bg-transparent text-center focus-visible:ring-0 text-sm font-medium shrink-0 px-1"
+            className="h-8 w-20 shrink-0 border-0 bg-transparent px-1 text-center text-sm font-medium tabular-nums shadow-none focus-visible:ring-0"
             placeholder="Year"
-            aria-label="Filter year"
           />
         </div>
 
@@ -160,37 +166,30 @@ export default function HoldingFilter({
           variant="outline"
           size="icon"
           onClick={handleNextMonth}
-          className="h-9 w-9 shrink-0 hover:bg-muted"
+          className="size-10 shrink-0 cursor-pointer"
           title="Next month"
           aria-label="Next month"
         >
-          <ChevronRight className="w-4 h-4" />
+          <ChevronRight className="size-4" aria-hidden />
         </Button>
       </div>
 
-      {/* Action Buttons */}
-      <div className="flex items-center gap-2 sm:ml-auto w-full sm:w-auto">
+      {/* Actions */}
+      <div className="flex w-full items-center gap-2 sm:ml-auto sm:w-auto">
         <Button
           type="button"
           variant="ghost"
-          size="sm"
-          className="h-9 px-3 text-xs sm:text-sm flex-1 sm:flex-initial gap-1.5 text-muted-foreground hover:text-foreground disabled:opacity-60"
+          className="h-10 flex-1 cursor-pointer gap-1.5 px-3 text-muted-foreground hover:text-foreground sm:flex-initial"
           onClick={handleCurrentMonth}
           disabled={isCurrentPeriod}
         >
-          <span className="hidden sm:inline">
-            {isCurrentPeriod ? "Viewing current period" : "Jump to current"}
-          </span>
-          <span className="sm:hidden">
-            {isCurrentPeriod ? "Current" : "Jump"}
-          </span>
+          {isCurrentPeriod ? "Current period" : "Jump to current"}
         </Button>
         <Button
           type="submit"
-          size="sm"
-          className="h-9 px-4 text-xs sm:text-sm font-medium flex-1 sm:flex-initial gap-1.5"
+          className="h-10 flex-1 cursor-pointer gap-1.5 px-4 sm:flex-initial"
         >
-          <Filter className="w-3.5 h-3.5" />
+          <Filter className="size-4" aria-hidden />
           Apply
         </Button>
       </div>

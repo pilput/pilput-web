@@ -11,7 +11,8 @@ import { sanitizeHtml } from "@/utils/sanitize";
  *   data: {"type": "ai_complete", "data": {"content": "<full html>", "model": "…"}}
  *   data: {"type": "error",       "data": "<message>"}
  *   data: [DONE]
- * When AI is not configured it answers 503 with the usual JSON error envelope.
+ * When AI is not configured it answers 503 with the usual JSON error envelope; an
+ * unknown `model` is a 400. `GET /api/ai/models` lists the models to pick from.
  * The generated article is HTML whose first <h1> is the title.
  */
 
@@ -28,6 +29,46 @@ export interface GenerateArticleRequest {
   length: ArticleLength;
   /** Current post title, used as a working title when present. */
   title?: string;
+  /** OpenRouter model id; omitted means the backend's default model. */
+  model?: string;
+}
+
+/** One entry of `GET /api/ai/models`. Prices are USD per token, as strings. */
+export interface AiModel {
+  id: string;
+  name: string;
+  context_length: number | null;
+  pricing: { prompt: string; completion: string };
+  is_free: boolean;
+}
+
+export interface AiModelList {
+  default_model: string;
+  models: AiModel[];
+}
+
+/** Text-output OpenRouter models available for article generation (super admins only). */
+export async function fetchArticleModels(): Promise<AiModelList> {
+  const { data } = await apiClient.get<{ data?: AiModelList }>("/api/ai/models", {
+    headers: { Authorization: `Bearer ${getToken() ?? ""}` },
+  });
+  return {
+    default_model: data.data?.default_model ?? "",
+    models: data.data?.models ?? [],
+  };
+}
+
+/**
+ * "$2.50 / $10.00 per 1M tokens" (input / output), "Free", or "Price varies" for
+ * routers such as `openrouter/auto`, which OpenRouter prices as "-1".
+ */
+export function formatModelPrice(model: AiModel): string {
+  if (model.is_free) return "Free";
+  const prompt = Number(model.pricing.prompt);
+  const completion = Number(model.pricing.completion);
+  if (!(prompt >= 0 && completion >= 0)) return "Price varies";
+  const perMillion = (perToken: number) => `$${(perToken * 1_000_000).toFixed(2)}`;
+  return `${perMillion(prompt)} / ${perMillion(completion)} per 1M tokens`;
 }
 
 /** A generation can take a while for long articles; give up after this. */
@@ -47,6 +88,7 @@ export async function streamGenerateArticle(
     tone: request.tone,
     length: request.length,
     ...(request.title?.trim() ? { title: request.title.trim() } : {}),
+    ...(request.model ? { model: request.model } : {}),
   });
   const send = (token?: string | null) =>
     fetch(`${Config.apibaseurl}/api/ai/generate-article`, {
@@ -128,7 +170,19 @@ export function parseGeneratedArticle(html: string): { title: string; body: stri
     title = inner.replace(/<[^>]+>/g, "").trim();
     return "";
   });
-  return { title: decodeEntities(title), body: sanitizeHtml(body.trim()) };
+  return { title: decodeEntities(title), body: sanitizeHtml(escapeDiagramSource(body.trim())) };
+}
+
+/**
+ * Models sometimes leave `<` unescaped in Mermaid source (`<br/>`,
+ * `<<interface>>`), which would be parsed as HTML tags and lost.
+ */
+function escapeDiagramSource(html: string): string {
+  return html.replace(
+    /(<code[^>]*\blanguage-mermaid\b[^>]*>)([\s\S]*?)(<\/code>)/gi,
+    (_, open: string, source: string, close: string) =>
+      open + source.replace(/</g, "&lt;") + close,
+  );
 }
 
 function decodeEntities(s: string): string {

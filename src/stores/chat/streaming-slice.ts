@@ -10,7 +10,8 @@ export type StreamingSlice = Pick<
   "streamMessage" | "abortActiveStream"
 >;
 
-const STREAM_TIMEOUT_MS = 60000;
+/** Abort when the stream goes quiet this long (reset on every chunk). */
+const STREAM_IDLE_TIMEOUT_MS = 60000;
 /** Throttle store writes while tokens arrive (~60fps). */
 const BATCH_FLUSH_MS = 16;
 
@@ -36,7 +37,12 @@ export const createStreamingSlice: StateCreator<
   ) => {
     const controller = new AbortController();
     set({ activeStreamController: controller });
-    const timeoutId = setTimeout(() => controller.abort(), STREAM_TIMEOUT_MS);
+    let timeoutId = setTimeout(() => controller.abort(), STREAM_IDLE_TIMEOUT_MS);
+    // Reasoning models can stream for minutes, so only silence aborts.
+    const resetIdleTimeout = () => {
+      clearTimeout(timeoutId);
+      timeoutId = setTimeout(() => controller.abort(), STREAM_IDLE_TIMEOUT_MS);
+    };
     let updateTimeout: number | null = null;
 
     try {
@@ -80,6 +86,10 @@ export const createStreamingSlice: StateCreator<
       }
 
       let accumulatedContent = "";
+      // Reasoning is shown live only; the backend does not persist it.
+      let accumulatedReasoning = "";
+      let reasoningStartedAt: number | null = null;
+      let reasoningDuration: number | undefined;
       let buffer = "";
       let currentEvent = "";
 
@@ -87,7 +97,14 @@ export const createStreamingSlice: StateCreator<
         set((state) => ({
           messages: state.messages.map((msg) =>
             msg.id === assistantMessageId
-              ? { ...msg, content: accumulatedContent }
+              ? {
+                  ...msg,
+                  content: accumulatedContent,
+                  ...(accumulatedReasoning && {
+                    reasoning: accumulatedReasoning,
+                    reasoningDuration,
+                  }),
+                }
               : msg,
           ),
         }));
@@ -100,9 +117,27 @@ export const createStreamingSlice: StateCreator<
         updateTimeout = window.setTimeout(batchedUpdate, BATCH_FLUSH_MS);
       };
 
+      /** Thinking ends when the answer starts (or the stream ends). */
+      const endReasoning = () => {
+        if (reasoningStartedAt !== null && reasoningDuration === undefined) {
+          reasoningDuration = Math.max(
+            1,
+            Math.round((Date.now() - reasoningStartedAt) / 1000),
+          );
+        }
+      };
+
       const appendChunk = (chunkText: string) => {
         if (!chunkText) return;
+        endReasoning();
         accumulatedContent += chunkText;
+        scheduleUpdate();
+      };
+
+      const appendReasoning = (text: string) => {
+        if (!text) return;
+        reasoningStartedAt ??= Date.now();
+        accumulatedReasoning += text;
         scheduleUpdate();
       };
 
@@ -153,6 +188,7 @@ export const createStreamingSlice: StateCreator<
       };
 
       const finishStream = () => {
+        endReasoning();
         if (updateTimeout) {
           clearTimeout(updateTimeout);
           updateTimeout = null;
@@ -174,6 +210,8 @@ export const createStreamingSlice: StateCreator<
       ) => {
         if (eventType === "conversation_created") {
           handleConversationCreated(parsedRecord);
+        } else if (eventType === "ai_reasoning") {
+          appendReasoning(extractChunkText(parsed, parsedRecord));
         } else if (eventType === "ai_chunk") {
           appendChunk(extractChunkText(parsed, parsedRecord));
         } else if (eventType === "ai_complete") {
@@ -203,6 +241,7 @@ export const createStreamingSlice: StateCreator<
         const { done, value } = await reader.read();
 
         if (done) break;
+        resetIdleTimeout();
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split("\n");

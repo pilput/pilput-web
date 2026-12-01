@@ -1,10 +1,12 @@
 import * as React from "react";
 import { cn } from "cn";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 interface EmptyStateAction {
   label: string;
   onClick?: () => void;
+  /** Internal route; rendered as a Next.js `<Link>` so navigation stays client-side. */
   href?: string;
   variant?: "default" | "outline" | "ghost" | "secondary";
 }
@@ -68,7 +70,7 @@ export function EmptyState({
                 key={action.label}
                 variant={action.variant ?? "default"}
                 size="sm"
-                render={<a href={action.href} />}
+                render={<Link href={action.href} />}
                 nativeButton={false}
               >
                 {action.label}

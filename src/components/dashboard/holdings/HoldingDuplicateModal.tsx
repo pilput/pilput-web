@@ -19,6 +19,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
+import { AlertTriangle, ArrowRight, Copy, Loader2 } from "lucide-react";
 
 interface HoldingDuplicateModalProps {
   open: boolean;
@@ -79,210 +80,150 @@ function HoldingDuplicateModalForm({
     getDefaultFormData()
   );
 
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const isSamePeriod =
+    formData.fromMonth === formData.toMonth && formData.fromYear === formData.toYear;
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    await onDuplicate({
-      fromMonth: parseInt(formData.fromMonth, 10),
-      fromYear: parseInt(formData.fromYear, 10),
-      toMonth: parseInt(formData.toMonth, 10),
-      toYear: parseInt(formData.toYear, 10),
-      overwrite: formData.overwrite,
-    });
+    if (isSubmitting || isSamePeriod) return;
+    setIsSubmitting(true);
+    try {
+      await onDuplicate({
+        fromMonth: parseInt(formData.fromMonth, 10),
+        fromYear: parseInt(formData.fromYear, 10),
+        toMonth: parseInt(formData.toMonth, 10),
+        toYear: parseInt(formData.toYear, 10),
+        overwrite: formData.overwrite,
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const periodFields = (
+    prefix: "from" | "to",
+    legend: string,
+  ) => {
+    const monthKey = `${prefix}Month` as const;
+    const yearKey = `${prefix}Year` as const;
+    return (
+      <fieldset className="min-w-0 space-y-3">
+        <legend className="mb-3 text-sm font-semibold text-foreground">{legend}</legend>
+        <div className="space-y-2">
+          <Label htmlFor={monthKey} className="text-xs text-muted-foreground">
+            Month
+          </Label>
+          <Select
+            value={formData[monthKey]}
+            onValueChange={(val) => val !== null && setFormData({ ...formData, [monthKey]: val })}
+            items={[...months.map((m) => ({ value: m.value, label: m.label }))]}
+          >
+            <SelectTrigger id={monthKey} className="h-10 w-full cursor-pointer">
+              <SelectValue placeholder="Select month" />
+            </SelectTrigger>
+            <SelectContent>
+              {months.map((m) => (
+                <SelectItem key={m.value} value={m.value} className="cursor-pointer">
+                  {m.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+        <div className="space-y-2">
+          <Label htmlFor={yearKey} className="text-xs text-muted-foreground">
+            Year
+          </Label>
+          <Input
+            id={yearKey}
+            type="number"
+            inputMode="numeric"
+            min="1900"
+            max="2100"
+            value={formData[yearKey]}
+            onChange={(e) => setFormData({ ...formData, [yearKey]: e.target.value })}
+            required
+            className="h-10 tabular-nums"
+          />
+        </div>
+      </fieldset>
+    );
   };
 
   return (
-    <DialogContent className="sm:max-w-[500px]">
-      <DialogHeader className="space-y-3">
+    <DialogContent className="sm:max-w-[520px]">
+      <DialogHeader>
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-lg bg-violet-100 text-violet-600 dark:bg-violet-900/30 dark:text-violet-400 flex items-center justify-center">
-            <svg
-              className="w-5 h-5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"
-              />
-            </svg>
-          </div>
-          <div>
-            <DialogTitle className="text-xl">Duplicate Holdings</DialogTitle>
-            <DialogDescription className="text-sm mt-0.5">
-              Copy holdings from one period to another
+          <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary">
+            <Copy className="size-5" aria-hidden />
+          </span>
+          <div className="min-w-0">
+            <DialogTitle className="text-lg font-semibold">Duplicate holdings</DialogTitle>
+            <DialogDescription className="mt-0.5 text-sm">
+              Copy every holding from one month into another.
             </DialogDescription>
           </div>
         </div>
       </DialogHeader>
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="grid grid-cols-2 gap-6">
-          <div className="space-y-3">
-            <Label className="text-sm font-semibold">Source Period</Label>
-            <div className="space-y-2">
-              <Label
-                htmlFor="fromMonth"
-                className="text-xs text-muted-foreground"
-              >
-                Month
-              </Label>
-              <Select
-                value={formData.fromMonth}
-                onValueChange={(val) =>
-                  setFormData({ ...formData, fromMonth: val })
-                }
-              >
-                <SelectTrigger id="fromMonth">
-                  <SelectValue placeholder="Select month" />
-                </SelectTrigger>
-                <SelectContent>
-                  {months.map((m) => (
-                    <SelectItem key={m.value} value={m.value}>
-                      {m.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label
-                htmlFor="fromYear"
-                className="text-xs text-muted-foreground"
-              >
-                Year
-              </Label>
-              <Input
-                id="fromYear"
-                type="number"
-                min="1900"
-                max="2100"
-                value={formData.fromYear}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    fromYear: e.target.value,
-                  })
-                }
-                required
-              />
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <Label className="text-sm font-semibold">Target Period</Label>
-            <div className="space-y-2">
-              <Label
-                htmlFor="toMonth"
-                className="text-xs text-muted-foreground"
-              >
-                Month
-              </Label>
-              <Select
-                value={formData.toMonth}
-                onValueChange={(val) =>
-                  setFormData({ ...formData, toMonth: val })
-                }
-              >
-                <SelectTrigger id="toMonth">
-                  <SelectValue placeholder="Select month" />
-                </SelectTrigger>
-                <SelectContent>
-                  {months.map((m) => (
-                    <SelectItem key={m.value} value={m.value}>
-                      {m.label}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="toYear" className="text-xs text-muted-foreground">
-                Year
-              </Label>
-              <Input
-                id="toYear"
-                type="number"
-                min="1900"
-                max="2100"
-                value={formData.toYear}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    toYear: e.target.value,
-                  })
-                }
-                required
-              />
-            </div>
-          </div>
+      <form onSubmit={handleSubmit} className="space-y-5">
+        <div className="grid grid-cols-[1fr_auto_1fr] items-start gap-3 sm:gap-4">
+          {periodFields("from", "From")}
+          <ArrowRight className="mt-14 size-4 text-muted-foreground" aria-hidden />
+          {periodFields("to", "To")}
         </div>
 
-        <div className="flex items-center justify-between rounded-lg border p-4 bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/30">
-          <div className="space-y-0.5 flex-1">
-            <div className="flex items-center gap-2">
-              <svg
-                className="w-4 h-4 text-amber-600 dark:text-amber-400"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-                />
-              </svg>
-              <Label
-                htmlFor="overwrite-mode"
-                className="text-sm font-semibold text-amber-900 dark:text-amber-100"
-              >
-                Overwrite target period
-              </Label>
-            </div>
-            <p className="text-xs text-amber-700/70 dark:text-amber-300/70 ml-6">
-              Replace any existing holdings in the destination month/year
+        {isSamePeriod && (
+          <p role="alert" className="text-xs font-medium text-destructive">
+            Choose a different target month — source and target are the same.
+          </p>
+        )}
+
+        <div className="flex items-start justify-between gap-4 rounded-lg border border-border bg-muted/40 p-4">
+          <div className="min-w-0 space-y-1">
+            <Label htmlFor="overwrite-mode" className="flex items-center gap-2 text-sm font-semibold text-foreground">
+              <AlertTriangle className="size-4 text-chart-4" aria-hidden />
+              Overwrite target month
+            </Label>
+            <p id="overwrite-mode-hint" className="text-xs text-muted-foreground">
+              Replaces any holdings that already exist in the target month.
             </p>
           </div>
           <Switch
             id="overwrite-mode"
             checked={formData.overwrite}
-            onCheckedChange={(checked) =>
-              setFormData({ ...formData, overwrite: checked })
-            }
-            className="data-checked:bg-amber-600"
+            onCheckedChange={(checked) => setFormData({ ...formData, overwrite: checked })}
+            aria-describedby="overwrite-mode-hint"
+            className="cursor-pointer"
           />
         </div>
 
-        <div className="flex justify-end gap-3 pt-2 border-t">
+        <div className="flex justify-end gap-3 border-t border-border pt-4">
           <Button
             variant="outline"
             type="button"
             onClick={onCancel}
-            className="min-w-[100px]"
+            disabled={isSubmitting}
+            className="h-10 min-w-[100px] cursor-pointer"
           >
             Cancel
           </Button>
           <Button
             type="submit"
-            className="min-w-[160px] gap-2 bg-violet-600 hover:bg-violet-700"
+            disabled={isSubmitting || isSamePeriod}
+            className="h-10 min-w-[160px] cursor-pointer gap-2"
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M8 7v8a2 2 0 002 2h6M8 7V5a2 2 0 012-2h4.586a1 1 0 01.707.293l4.414 4.414a1 1 0 01.293.707V15a2 2 0 01-2 2h-2M8 7H6a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2v-2"
-              />
-            </svg>
-            Duplicate Holdings
+            {isSubmitting ? (
+              <>
+                <Loader2 className="size-4 motion-safe:animate-spin" aria-hidden />
+                Duplicating…
+              </>
+            ) : (
+              <>
+                <Copy className="size-4" aria-hidden />
+                Duplicate holdings
+              </>
+            )}
           </Button>
         </div>
       </form>

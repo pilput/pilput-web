@@ -12,7 +12,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { setTokens } from "@/utils/Auth";
+import { setAccessToken } from "@/utils/Auth";
+import { safeRedirectPath } from "@/utils/redirect";
 import { authStore } from "@/stores/userStore";
 import { apiClient, isHttpError } from "@/utils/fetch";
 
@@ -32,7 +33,7 @@ export function OAuthCallback() {
 
   const code = searchParams.get("code");
   const errorType = searchParams.get("error");
-  const redirectUrl = searchParams.get("redirect") || "/";
+  const redirectUrl = safeRedirectPath(searchParams.get("redirect")) ?? "/";
 
   const getInitialErrorMessage = () => {
     if (errorType) {
@@ -69,14 +70,13 @@ export function OAuthCallback() {
           message: string;
           data: {
             access_token: string;
-            refresh_token: string;
             user: {
               id: string;
               email: string;
               username: string;
             };
           };
-        }>("/api/auth/oauth/exchange", { code });
+        }>("/api/auth/web/oauth/exchange", { code }, { credentials: "include" });
 
         if (!isSubscribed) return;
 
@@ -85,8 +85,8 @@ export function OAuthCallback() {
           throw new Error(result.message || "Failed to exchange OAuth code.");
         }
 
-        // Save access + refresh tokens in cookies
-        setTokens(result.data.access_token, result.data.refresh_token);
+        // The response also set the HttpOnly refresh cookie.
+        setAccessToken(result.data.access_token);
 
         // Update auth store with user info
         await authStore.getState().fetch();

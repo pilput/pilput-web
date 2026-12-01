@@ -1,6 +1,5 @@
 import Link from "next/link";
-import { PieChart, BarChart3 } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ArrowRight } from "lucide-react";
 
 const MONTH_LABELS = [
   "January", "February", "March", "April", "May", "June",
@@ -26,47 +25,32 @@ export default function HoldingHeader({
       : null;
 
   return (
-    <div className="min-w-0 flex-1">
-      <div className="flex items-center gap-3">
-        <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary/25 via-primary/15 to-primary/5 flex items-center justify-center ring-1 ring-primary/10">
-          <PieChart className="w-4 h-4 sm:w-5 sm:h-5 text-primary" />
-        </div>
-        <div className="min-w-0">
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-foreground">
-              Portfolio Management
-            </h1>
-            {periodLabel && (
-              <span className="inline-flex items-center rounded-full border border-border/60 bg-muted/40 px-2.5 py-0.5 text-[10px] sm:text-xs font-medium tracking-wide text-muted-foreground">
-                {periodLabel}
-              </span>
-            )}
-          </div>
-          <p className="text-muted-foreground text-xs sm:text-sm mt-1">
-            Track, manage, and analyze your investment holdings
-          </p>
-        </div>
+    <div className="min-w-0 flex-1 space-y-1">
+      <div className="flex flex-wrap items-center gap-2">
+        <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
+          Holdings
+        </h1>
+        {periodLabel && (
+          <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-xs font-medium text-muted-foreground">
+            {periodLabel}
+          </span>
+        )}
       </div>
-
-      {showOverviewLink && (
-        <div className="mt-3 ml-12 sm:ml-[52px]">
-          <Button
-            variant="link"
-            size="sm"
-            className="h-auto p-0 text-xs sm:text-sm font-medium text-primary hover:text-primary/80"
-            render={
-              <Link
-                href="/dashboard/holdings/overview"
-                className="inline-flex items-center gap-1.5"
-              />
-            }
-            nativeButton={false}
-          >
-            <BarChart3 className="w-3.5 h-3.5" />
-            Open portfolio overview
-          </Button>
-        </div>
-      )}
+      <p className="text-sm text-muted-foreground">
+        Track and manage your investments month by month.
+        {showOverviewLink && (
+          <>
+            {" "}
+            <Link
+              href="/dashboard/holdings/overview"
+              className="inline-flex items-center gap-1 rounded font-medium text-primary underline-offset-4 transition-colors hover:underline focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+            >
+              Portfolio overview
+              <ArrowRight className="size-3.5" aria-hidden />
+            </Link>
+          </>
+        )}
+      </p>
     </div>
   );
 }

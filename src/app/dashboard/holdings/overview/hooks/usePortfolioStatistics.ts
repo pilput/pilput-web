@@ -93,8 +93,10 @@ export function usePortfolioStatistics(
       })
       .sort((a, b) => b.returnPercent - a.returnPercent);
 
-    const topPerformers = holdingsWithReturn.slice(0, 5);
-    const worstPerformers = holdingsWithReturn.slice(-3).reverse();
+    // Split the ranking so a holding never appears in both lists (small portfolios used to overlap).
+    const topCount = Math.min(5, Math.ceil(holdingsWithReturn.length / 2));
+    const topPerformers = holdingsWithReturn.slice(0, topCount);
+    const worstPerformers = holdingsWithReturn.slice(topCount).slice(-3).reverse();
 
     const platformStats = holdings.reduce((acc, h) => {
       const platform = h.platform || "Unknown";
@@ -162,6 +164,7 @@ export function usePortfolioStatistics(
       assetTypePerformance,
       topPerformers,
       worstPerformers,
+      totalRanked: holdingsWithReturn.length,
       topPlatform,
       bestAssetType: assetTypeEntries[0],
       worstAssetType: assetTypeEntries[assetTypeEntries.length - 1],

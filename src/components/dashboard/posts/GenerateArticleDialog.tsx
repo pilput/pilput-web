@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { AlertCircle, Crown, Loader2, RotateCcw, Sparkles, Square } from "lucide-react";
 
+import { enhanceDiagram } from "@/components/post/enhance-diagram";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -11,6 +12,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
+import { useLocalStorageValue } from "@/hooks/useLocalStorageValue";
 import {
   ARTICLE_LENGTHS,
   ARTICLE_TONES,
@@ -20,7 +22,12 @@ import {
   type ArticleLength,
   type ArticleTone,
 } from "@/lib/ai-article";
+import { DIAGRAM_LANGUAGE } from "@/lib/diagram";
 import { cn } from "cn";
+import { ArticleModelPicker } from "./ArticleModelPicker";
+
+/** Remembers the author's last model choice; `""` is the backend default. */
+const MODEL_STORAGE_KEY = "pilput:article-model";
 
 const TONE_LABELS: Record<ArticleTone, string> = {
   informative: "Informative",
@@ -68,6 +75,7 @@ export function GenerateArticleDialog({
   const [prompt, setPrompt] = useState("");
   const [tone, setTone] = useState<ArticleTone>("informative");
   const [length, setLength] = useState<ArticleLength>("medium");
+  const [model, setModel] = useLocalStorageValue(MODEL_STORAGE_KEY, "");
   const [status, setStatus] = useState<Status>("idle");
   const [output, setOutput] = useState("");
   const [error, setError] = useState("");
@@ -92,7 +100,7 @@ export function GenerateArticleDialog({
     setUseTitle(!currentTitle.trim());
     try {
       const html = await streamGenerateArticle(
-        { prompt: trimmedPrompt, tone, length, title: currentTitle },
+        { prompt: trimmedPrompt, tone, length, title: currentTitle, model },
         { signal: controller.signal, onChunk: setOutput },
       );
       if (controller.signal.aborted) return;
@@ -220,6 +228,8 @@ export function GenerateArticleDialog({
                   </OptionButton>
                 ))}
               </OptionGroup>
+
+              <ArticleModelPicker value={model} onValueChange={setModel} />
             </div>
           ) : (
             <div className="space-y-3">
@@ -258,10 +268,7 @@ export function GenerateArticleDialog({
                     <h2 className="mb-3 text-2xl font-extrabold tracking-tight text-foreground">{article.title}</h2>
                   )}
                   {article?.body ? (
-                    <div
-                      className="prose prose-sm max-w-none dark:prose-invert"
-                      dangerouslySetInnerHTML={{ __html: article.body }}
-                    />
+                    <ArticlePreview html={article.body} drawDiagrams={status !== "generating"} />
                   ) : (
                     <div className="space-y-2" aria-hidden>
                       <div className="h-3 w-3/4 animate-pulse rounded bg-muted" />
@@ -342,6 +349,31 @@ export function GenerateArticleDialog({
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  );
+}
+
+/** `html` must already be sanitized (see `parseGeneratedArticle`). */
+function ArticlePreview({ html, drawDiagrams }: { html: string; drawDiagrams: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  // Wait for the full article: redrawing on every streamed chunk would flicker.
+  useEffect(() => {
+    const container = ref.current;
+    if (!container || !drawDiagrams) return;
+
+    const cleanups = Array.from(
+      container.querySelectorAll<HTMLElement>(`pre > code.language-${DIAGRAM_LANGUAGE}`),
+      (code) => enhanceDiagram(code.parentElement as HTMLPreElement, code.textContent ?? ""),
+    );
+    return () => cleanups.forEach((cleanup) => cleanup());
+  }, [html, drawDiagrams]);
+
+  return (
+    <div
+      ref={ref}
+      className="prose prose-sm max-w-none dark:prose-invert"
+      dangerouslySetInnerHTML={{ __html: html }}
+    />
   );
 }
 

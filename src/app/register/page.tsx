@@ -28,7 +28,6 @@ import {
   XCircle,
 } from "lucide-react";
 import { GitHubIcon } from "@/components/icons/GitHubIcon";
-import { setTokens } from "@/utils/Auth";
 import { Config } from "@/utils/getConfig";
 import { motion } from "framer-motion";
 
@@ -42,10 +41,6 @@ type Inputs = {
 };
 
 interface RegisterResponse {
-  data: {
-    access_token: string;
-    refresh_token: string;
-  };
   message: string;
   success: boolean;
 }
@@ -80,9 +75,6 @@ export default function Signup() {
 
       toast.success("Account created successfully", { id });
 
-      if (result.data?.access_token) {
-        setTokens(result.data.access_token, result.data.refresh_token);
-      }
       router.push("/");
     } catch (error) {
       toast.error("Invalid username or password. Please try again.", { id });
@@ -330,14 +322,14 @@ export default function Signup() {
               </div>
             </div>
 
-            <Link
+            <a
               href={`${Config.apibaseurl}/api/auth/oauth/github`}
               className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2 w-full"
               aria-label="Sign up with GitHub"
             >
               <GitHubIcon className="mr-2 h-4 w-4" aria-hidden="true" />
               Github
-            </Link>
+            </a>
 
             <div className="text-center text-sm text-muted-foreground">
               Already have an account?{" "}

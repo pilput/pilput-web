@@ -12,6 +12,8 @@ import ProfileStats from "@/components/writer/ProfileStats";
 import MutualFollows from "@/components/writer/MutualFollows";
 import type { Writer } from "@/types/writer";
 import { cookies } from "next/headers";
+import { ACCESS_TOKEN_COOKIE, isAccessTokenFresh } from "@/utils/Auth";
+import Footer from "@/components/footer/Footer";
 import { toSafeJsonLd } from "@/utils/sanitize";
 
 interface SuccessResponse {
@@ -23,9 +25,10 @@ interface SuccessResponse {
 const getWriter = async (username: string): Promise<Writer> => {
   try {
     const cookieStore = await cookies();
-    const token = cookieStore.get("token")?.value;
-    const { data } = await apiClient.get(`/api/users/username/${username}`, {
-      ...(token && {
+    const token = cookieStore.get(ACCESS_TOKEN_COOKIE)?.value;
+    const { data } = await apiClient.get(`/api/users/username/${encodeURIComponent(username)}`, {
+      // An expired token can't be refreshed during SSR; a 401 would be a 404 page.
+      ...(isAccessTokenFresh(token) && {
         headers: { Authorization: `Bearer ${token}` },
       }),
     });
@@ -165,6 +168,7 @@ export default async function page(props: {
           joinedDate={joinedDate}
         />
       </main>
+      <Footer />
     </>
   );
 }

@@ -370,7 +370,13 @@ function ConfigureBookmarkDialog({
             <Label htmlFor="bookmark-folder">Folder</Label>
             <Select
               value={selectedFolderId}
-              onValueChange={setSelectedFolderId}
+              onValueChange={(value) => setSelectedFolderId(value ?? "")}
+              // Base UI shows the raw value in <SelectValue> without labels.
+              items={{
+                none: "No Folder (Uncategorized)",
+                ...Object.fromEntries((folders ?? []).map((f) => [f.id, f.name])),
+                new: "Create New Folder...",
+              }}
             >
               <SelectTrigger className="w-full">
                 <SelectValue placeholder="Select a folder" />

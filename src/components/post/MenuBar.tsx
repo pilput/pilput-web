@@ -1,4 +1,5 @@
 "use client";
+
 import { Editor } from "@tiptap/react";
 import {
   Bold,
@@ -22,7 +23,15 @@ import {
   Undo,
   Redo,
   RemoveFormatting,
+  Workflow,
 } from "lucide-react";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { DIAGRAM_LANGUAGE, DIAGRAM_TEMPLATES } from "@/lib/diagram";
 import styles from "./post-editor.module.scss";
 
 interface MenuBarProps {
@@ -50,6 +59,23 @@ const MenuBar = ({ editor }: MenuBarProps) => {
     if (url) {
       editor.chain().focus().setImage({ src: url }).run();
     }
+  };
+
+  const insertDiagram = (source: string) => {
+    // Insert after the current top-level block, so a selection is never
+    // replaced and lists, quotes or code blocks are never split.
+    const { $to } = editor.state.selection;
+    const position = $to.depth > 0 ? $to.after(1) : $to.pos;
+
+    editor
+      .chain()
+      .focus()
+      .insertContentAt(position, {
+        type: "codeBlock",
+        attrs: { language: DIAGRAM_LANGUAGE },
+        content: [{ type: "text", text: source }],
+      })
+      .run();
   };
 
   const setLink = () => {
@@ -260,6 +286,23 @@ const MenuBar = ({ editor }: MenuBarProps) => {
             <path d="m10 15 5-3-5-3z" />
           </svg>
         </button>
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            type="button"
+            className={styles.menuButton}
+            title="Insert Diagram"
+            aria-label="Insert Diagram"
+          >
+            <Workflow />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent className="w-48">
+            {DIAGRAM_TEMPLATES.map(({ label, source }) => (
+              <DropdownMenuItem key={label} onClick={() => insertDiagram(source)}>
+                {label}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       <div className={styles.separator} />

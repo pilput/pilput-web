@@ -14,7 +14,8 @@ interface PostsState {
     limit?: number,
     offset?: number,
     search?: string,
-    published?: boolean
+    published?: boolean,
+    hidden?: boolean
   ) => Promise<void>;
   fetchPublic: (limit?: number, offset?: number) => Promise<void>;
   fetchAnalytics: (startDate?: string, endDate?: string) => Promise<void>;
@@ -28,7 +29,7 @@ export const postsStore = create<PostsState>()((set) => ({
   analytics: null,
   analyticsLoading: false,
 
-  fetch: async (limit = 10, offset = 0, search, published) => {
+  fetch: async (limit = 10, offset = 0, search, published, hidden) => {
     set({ loading: true, error: false });
     try {
       const params: Record<string, unknown> = { limit, offset };
@@ -37,6 +38,9 @@ export const postsStore = create<PostsState>()((set) => ({
       }
       if (published !== undefined) {
         params.published = published;
+      }
+      if (hidden !== undefined) {
+        params.hidden = hidden;
       }
 
       const { data } = await apiClient.get<{

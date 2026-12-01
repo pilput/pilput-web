@@ -6,13 +6,58 @@ import {
   highlightCodeElement,
   resolveHighlightLanguage,
 } from "@/lib/code-highlight";
+import { isDiagramLanguage } from "@/lib/diagram";
 import { sanitizeHtml } from "@/utils/sanitize";
 import { useEffect, useMemo, useRef } from "react";
+import { enhanceDiagram } from "./enhance-diagram";
 import styles from "./post-content.module.scss";
 
 interface PostContentProps {
   html: string;
   className?: string;
+}
+
+/** Highlights a code block and adds its language label and copy button. */
+function enhanceCodeBlock(pre: HTMLPreElement, code: HTMLElement) {
+  highlightCodeElement(code, "bash");
+
+  const wrapper = document.createElement("div");
+  wrapper.className = styles.codeBlockShell;
+
+  const header = document.createElement("div");
+  header.className = styles.codeBlockHeader;
+
+  const language = document.createElement("span");
+  language.className = styles.codeLanguage;
+  const raw = extractRawLanguageSlug(
+    code.className,
+    code.getAttribute("data-language")
+  );
+  const resolved = resolveHighlightLanguage(
+    code.className,
+    code.getAttribute("data-language")
+  );
+  language.textContent = formatLanguageLabel(resolved, raw);
+
+  const copyButton = document.createElement("button");
+  copyButton.className = styles.codeCopyButton;
+  copyButton.type = "button";
+  copyButton.textContent = "Copy";
+  copyButton.dataset.codeCopy = "";
+  copyButton.setAttribute("aria-label", "Copy code to clipboard");
+
+  header.appendChild(language);
+  header.appendChild(copyButton);
+
+  const parent = pre.parentElement;
+  if (!parent) {
+    return;
+  }
+
+  parent.insertBefore(wrapper, pre);
+  wrapper.appendChild(header);
+  wrapper.appendChild(pre);
+  pre.dataset.enhanced = "true";
 }
 
 const PostContent = ({ html, className }: PostContentProps) => {
@@ -75,6 +120,8 @@ const PostContent = ({ html, className }: PostContentProps) => {
 
     const preBlocks = Array.from(container.querySelectorAll("pre"));
 
+    const diagramCleanups: Array<() => void> = [];
+
     preBlocks.forEach((pre) => {
       if (pre.dataset.enhanced === "true") {
         return;
@@ -85,49 +132,24 @@ const PostContent = ({ html, className }: PostContentProps) => {
         return;
       }
 
-      highlightCodeElement(code, "bash");
-
-      const wrapper = document.createElement("div");
-      wrapper.className = styles.codeBlockShell;
-
-      const header = document.createElement("div");
-      header.className = styles.codeBlockHeader;
-
-      const language = document.createElement("span");
-      language.className = styles.codeLanguage;
-      const raw = extractRawLanguageSlug(
+      const source = code.textContent ?? "";
+      const language = extractRawLanguageSlug(
         code.className,
         code.getAttribute("data-language")
       );
-      const resolved = resolveHighlightLanguage(
-        code.className,
-        code.getAttribute("data-language")
-      );
-      language.textContent = formatLanguageLabel(resolved, raw);
-
-      const copyButton = document.createElement("button");
-      copyButton.className = styles.codeCopyButton;
-      copyButton.type = "button";
-      copyButton.textContent = "Copy";
-      copyButton.dataset.codeCopy = "";
-      copyButton.setAttribute("aria-label", "Copy code to clipboard");
-
-      header.appendChild(language);
-      header.appendChild(copyButton);
-
-      const parent = pre.parentElement;
-      if (!parent) {
+      if (isDiagramLanguage(language) && source.trim()) {
+        diagramCleanups.push(
+          enhanceDiagram(pre, source, () => enhanceCodeBlock(pre, code))
+        );
         return;
       }
 
-      parent.insertBefore(wrapper, pre);
-      wrapper.appendChild(header);
-      wrapper.appendChild(pre);
-      pre.dataset.enhanced = "true";
+      enhanceCodeBlock(pre, code);
     });
 
     return () => {
       container.removeEventListener("click", handleClick);
+      diagramCleanups.forEach((cleanup) => cleanup());
     };
   }, [safeHtml]);
 

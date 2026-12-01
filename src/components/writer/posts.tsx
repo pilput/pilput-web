@@ -1,7 +1,7 @@
 "use client";
 
 import { Paginate } from "@/components/common/Paginate";
-import { parseBlogPageQueryParam, postsPerPage } from "@/lib/blog-feed-data";
+import { pageSearchFromIndex, parseBlogPageQueryParam, postsPerPage } from "@/lib/blog-feed-data";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { apiClient } from "@/utils/fetch";
 import { useCallback, useEffect, useState } from "react";
@@ -20,8 +20,10 @@ function Posts(props: {
   username: string;
   /** When false, only the list / empty state is shown (parent provides section title). */
   showHeading?: boolean;
+  /** Called with the posts of the current page once they load. */
   onPostsLoaded?: (posts: Post[]) => void;
 }) {
+  const { onPostsLoaded } = props;
   const showHeading = props.showHeading !== false;
   const [posts, setposts] = useState<Post[]>([]);
   const [total, setTotal] = useState(0);
@@ -43,6 +45,13 @@ function Posts(props: {
     [pathname, router, searchParams],
   );
 
+  // Paginate's default href is 0-based, but `?page=` is read as 1-based, so
+  // new-tab / copied links need the 1-based form.
+  const getPageHref = useCallback((pageIndex: number) => {
+    const page = pageSearchFromIndex(pageIndex);
+    return page ? `?page=${page}` : "?";
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
 
@@ -50,10 +59,9 @@ function Posts(props: {
       try {
         setLoading(true);
         const { data } = await apiClient.get<AuthorPostsResponse>(
-          "/api/posts",
+          `/api/posts/username/${encodeURIComponent(props.username)}`,
           {
             params: {
-              author: props.username,
               limit: postsPerPage,
               offset: currentPage * postsPerPage,
             },
@@ -63,7 +71,7 @@ function Posts(props: {
         if (!cancelled) {
           const list = data?.data || [];
           setposts(list);
-          props.onPostsLoaded?.(list);
+          onPostsLoaded?.(list);
           const totalItems = data?.meta?.total_items ?? data?.total;
           setTotal(
             typeof totalItems === "number" ? totalItems : list.length,
@@ -85,7 +93,7 @@ function Posts(props: {
     return () => {
       cancelled = true;
     };
-  }, [props.username, currentPage]);
+  }, [props.username, currentPage, onPostsLoaded]);
 
   const postCount = total > 0 ? total : posts.length;
 
@@ -171,6 +179,7 @@ function Posts(props: {
                   )
                 }
                 goToPage={(page) => handlePageChange(page)}
+                getPageHref={getPageHref}
                 length={posts.length}
               />
             </div>

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { ACCESS_TOKEN_COOKIE } from "@/utils/Auth";
 import { publicPageMetadata } from "@/lib/public-metadata";
 
 export const metadata = publicPageMetadata({
@@ -20,7 +21,7 @@ export default async function LoginLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const token = (await cookies()).get("token")?.value;
+  const token = (await cookies()).get(ACCESS_TOKEN_COOKIE)?.value;
 
   if (token) {
     redirect("/");

@@ -2,6 +2,9 @@
 
 import FeaturedPostCard from "@/components/blog/FeaturedPostCard";
 import PostGridCard from "@/components/blog/PostGridCard";
+import PostRow from "@/components/blog/PostRow";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import PostListPulse from "@/components/post/PostListPulse";
 import { Paginate } from "@/components/common/Paginate";
 import { Filter, X, FileQuestion, Newspaper, Rss } from "lucide-react";
@@ -42,6 +45,64 @@ const BlogPosts = ({
   const featuredPost = showFeatured ? posts[0] : null;
   const gridPosts = showFeatured ? posts.slice(1) : posts;
 
+  const pagination =
+    posts.length > 0 && total > postsPerPage ? (
+      <Paginate
+        prev={() => onPageChange(Math.max(0, currentPage - 1))}
+        next={() => onPageChange(Math.min(totalPages - 1, currentPage + 1))}
+        goToPage={(page) => onPageChange(page)}
+        limit={postsPerPage}
+        offset={currentPage * postsPerPage}
+        total={total}
+        length={posts.length}
+        currentPage={currentPage}
+        getPageHref={getPageHref}
+      />
+    ) : null;
+
+  if (!isFeed) {
+    const showList = gridPosts.length > 0 || isLoading;
+    return (
+      <div className="flex-1 min-w-0 space-y-6">
+        {featuredPost && <FeaturedPostCard post={featuredPost} />}
+
+        {showList ? (
+          <section
+            aria-labelledby="blog-list-heading"
+            className="overflow-hidden rounded-xl border border-border bg-card shadow-xs"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 pt-5 pb-4">
+              <h2 id="blog-list-heading" className="text-lg font-bold text-foreground">
+                {searchQuery ? `Results for "${searchQuery}"` : featuredPost ? "More stories" : "Latest stories"}
+              </h2>
+              {searchQuery ? (
+                <button
+                  type="button"
+                  onClick={onClearSearch}
+                  className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-border px-3 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors duration-200 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                >
+                  <X className="size-3.5" aria-hidden="true" />
+                  Clear search
+                </button>
+              ) : (
+                <span className="text-xs font-medium text-muted-foreground">Newest first</span>
+              )}
+            </div>
+            <div className="divide-y divide-border border-t border-border">
+              {isLoading
+                ? Array.from({ length: 5 }).map((_, i) => <PostRowPulse key={i} />)
+                : gridPosts.map((post) => <PostRow key={post.id} post={post} />)}
+            </div>
+          </section>
+        ) : !featuredPost ? (
+          <EmptyState searchQuery={searchQuery} onClearSearch={onClearSearch} />
+        ) : null}
+
+        {pagination && <div className="flex justify-center pt-2">{pagination}</div>}
+      </div>
+    );
+  }
+
   return (
     <div className="flex-1 min-w-0">
       {/* Toolbar */}
@@ -50,7 +111,7 @@ const BlogPosts = ({
           className={
             isFeed
               ? "flex flex-wrap items-center gap-3 border-b border-border/60 bg-background/95 pb-4 backdrop-blur"
-              : "flex flex-wrap items-center gap-3 bg-card/90 border border-border/70 rounded-2xl px-5 py-3.5"
+              : "flex flex-wrap items-center gap-3 bg-card border border-border/70 rounded-2xl px-5 py-3.5"
           }
         >
           <div
@@ -153,30 +214,57 @@ const BlogPosts = ({
       </div>
 
       {/* Pagination */}
-      {posts.length > 0 && total > postsPerPage && (
-        <div className="mt-12 flex justify-center">
-          <Paginate
-            prev={() => onPageChange(Math.max(0, currentPage - 1))}
-            next={() =>
-              onPageChange(
-                Math.min(
-                  Math.ceil(total / postsPerPage) - 1,
-                  currentPage + 1
-                )
-              )
-            }
-            goToPage={(page) => onPageChange(page)}
-            limit={postsPerPage}
-            offset={currentPage * postsPerPage}
-            total={total}
-            length={posts.length}
-            currentPage={currentPage}
-            getPageHref={getPageHref}
-          />
-        </div>
-      )}
+      {pagination && <div className="mt-12 flex justify-center">{pagination}</div>}
     </div>
   );
 };
 
+function EmptyState({
+  searchQuery,
+  onClearSearch,
+}: {
+  searchQuery: string;
+  onClearSearch: () => void;
+}) {
+  return (
+    <div className="rounded-xl border border-dashed border-border bg-card/50 px-4 py-20 text-center">
+      <div className="mx-auto mb-6 flex size-20 items-center justify-center rounded-full bg-muted/50">
+        <FileQuestion className="size-10 text-muted-foreground/60" aria-hidden="true" />
+      </div>
+      <h2 className="mb-2 text-xl font-bold text-foreground">
+        {searchQuery ? `No results for "${searchQuery}"` : "No posts found"}
+      </h2>
+      <p className="mx-auto max-w-md text-sm text-muted-foreground">
+        {searchQuery
+          ? "We couldn't find any articles matching your search. Try different keywords or pick a topic above."
+          : "There are no stories published yet. Check back soon for new content."}
+      </p>
+      {searchQuery && (
+        <Button variant="secondary" className="mt-6" onClick={onClearSearch}>
+          Clear search
+        </Button>
+      )}
+    </div>
+  );
+}
+
+/** Loading placeholder shaped like `PostRow`. */
+function PostRowPulse() {
+  return (
+    <div className="flex items-center gap-4 sm:gap-6 p-4 sm:p-6" aria-hidden="true">
+      <div className="flex flex-1 flex-col gap-2.5">
+        <div className="flex items-center gap-2">
+          <Skeleton className="size-6 rounded-full" />
+          <Skeleton className="h-3 w-32" />
+        </div>
+        <Skeleton className="h-5 w-3/4" />
+        <Skeleton className="hidden sm:block h-4 w-full" />
+        <Skeleton className="h-5 w-24 rounded-full" />
+      </div>
+      <Skeleton className="aspect-[3/2] w-24 sm:w-44 shrink-0 rounded-lg" />
+    </div>
+  );
+}
+
+export { PostRowPulse };
 export default BlogPosts;

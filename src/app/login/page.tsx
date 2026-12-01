@@ -25,7 +25,8 @@ import {
 } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/utils/fetch";
-import { setTokens } from "@/utils/Auth";
+import { setAccessToken } from "@/utils/Auth";
+import { safeRedirectPath } from "@/utils/redirect";
 import { Config } from "@/utils/getConfig";
 import { ErrorBoundary } from "@/components/error/ErrorBoundary";
 import { motion } from "framer-motion";
@@ -39,7 +40,6 @@ interface LoginFormData {
 interface AuthResponse {
   data: {
     access_token: string;
-    refresh_token: string;
   };
   message: string;
   success: boolean;
@@ -66,7 +66,7 @@ export default function LoginPage() {
   const redirectParam = new URLSearchParams(
     typeof window !== "undefined" ? window.location.search : "",
   ).get("redirect");
-  const redirectUrl = redirectParam ? decodeURIComponent(redirectParam) : null;
+  const redirectUrl = safeRedirectPath(redirectParam);
 
   const {
     register,
@@ -96,14 +96,16 @@ export default function LoginPage() {
   const onSubmit: SubmitHandler<LoginFormData> = async (form) => {
     setLoginWait(true);
     try {
-      const { data } = await apiClient.post("/api/auth/login", form);
+      const { data } = await apiClient.post("/api/auth/web/login", form, {
+        credentials: "include",
+      });
       const result = data as AuthResponse;
 
       if (!result.success) {
         throw new Error(result.message || "Login failed");
       }
 
-      setTokens(result.data.access_token, result.data.refresh_token);
+      setAccessToken(result.data.access_token);
 
       toast.success("Login successful! Redirecting...");
 
@@ -284,14 +286,14 @@ export default function LoginPage() {
                 </div>
               </div>
 
-              <Link
+              <a
                 href={`${Config.apibaseurl}/api/auth/oauth/github`}
                 className="inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-all disabled:pointer-events-none disabled:opacity-50 border border-input bg-background hover:bg-accent hover:text-accent-foreground h-9 px-4 py-2 w-full"
                 aria-label="Sign in with GitHub"
               >
                 <GitHubIcon className="mr-2 h-4 w-4" aria-hidden="true" />
                 Github
-              </Link>
+              </a>
 
               <div className="text-center text-sm text-muted-foreground">
                 Don&apos;t have an account?{" "}

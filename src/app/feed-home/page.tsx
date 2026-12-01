@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Navbar from "@/components/header/Navbar";
+import Footer from "@/components/footer/Footer";
 import HomeFeedContent from "@/components/home/HomeFeedContent";
 import { postsPerPage } from "@/lib/blog-feed-data";
 import type { Metadata } from "next";
@@ -25,6 +26,7 @@ export default function FeedHome() {
           postsPerPage={postsPerPage}
         />
       </Suspense>
+      <Footer />
     </>
   );
 }

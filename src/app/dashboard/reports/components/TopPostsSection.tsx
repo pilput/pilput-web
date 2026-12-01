@@ -1,7 +1,9 @@
-import { BarChart3, Eye, FileText, Heart, MessageCircle, Tags as TagsIcon, TrendingUp, FileSearch } from "lucide-react";
+import { BarChart3, Eye, FilePlus, FileSearch, FileText, Heart, MessageCircle, Tags as TagsIcon, TrendingUp } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
+import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/common/EmptyState";
 import {
   Select,
   SelectContent,
@@ -20,8 +22,7 @@ import {
 } from "@/components/ui/table";
 import type { Tags } from "@/types/post";
 import type { PostReport } from "@/types/report";
-import { EmptyState } from "@/components/common/EmptyState";
-import { StatCard } from "./StatCard";
+import { StatCard } from "@/components/dashboard/StatCard";
 import { displayName } from "../utils";
 
 interface TopPostsSectionProps {
@@ -40,74 +41,79 @@ export function TopPostsSection({
   onTagIdChange,
 }: TopPostsSectionProps) {
   return (
-    <Card className="glass-card border-glow-hover rounded-2xl overflow-hidden transition-all duration-300">
-      <CardHeader className="border-b border-border/50 py-5">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <CardTitle className="text-xl font-bold flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-primary" />
-              Top Posts
+    <Card className="gap-0 rounded-xl py-0">
+      <CardHeader className="border-b border-border py-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0 space-y-1">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <BarChart3 className="size-4 text-primary" aria-hidden />
+              Posts
             </CardTitle>
-            <CardDescription className="text-sm mt-1">
-              Posts ranked by views, likes, and comments in the selected range.
+            <CardDescription className="text-sm">
+              Top posts ranked by views, likes, and comments in the selected range.
             </CardDescription>
           </div>
           {tags.length > 0 && (
-            <Select value={tagId} onValueChange={onTagIdChange}>
-              <SelectTrigger className="w-full sm:w-[200px]">
+            <div className="space-y-1.5">
+            <Label htmlFor="report-tag-filter" className="text-xs text-muted-foreground">
+              Tag
+            </Label>
+            <Select value={tagId} onValueChange={(value) => value !== null && onTagIdChange(value)} items={[{ value: "all", label: "All tags" }, ...tags.map((tag) => ({ value: String(tag.id), label: tag.name }))]}>
+              <SelectTrigger id="report-tag-filter" className="h-10 w-full cursor-pointer sm:w-[200px]">
                 <SelectValue placeholder="Filter by tag" />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All tags</SelectItem>
+                <SelectItem value="all" className="cursor-pointer">All tags</SelectItem>
                 {tags.map((tag) => (
-                  <SelectItem key={tag.id ?? tag.name} value={String(tag.id)}>
+                  <SelectItem key={tag.id ?? tag.name} value={String(tag.id)} className="cursor-pointer">
                     {tag.name}
                   </SelectItem>
                 ))}
               </SelectContent>
             </Select>
+            </div>
           )}
         </div>
       </CardHeader>
-      <CardContent className="p-5 space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-6 gap-4">
+      <CardContent className="space-y-6 p-4 sm:p-6">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:gap-4">
           <StatCard
-            title="Total Posts"
+            title="Total posts"
             value={(postReport?.totalPosts ?? 0).toLocaleString()}
             icon={FileText}
-            iconClassName="bg-indigo-500/10 text-indigo-500"
+            iconClassName="bg-chart-5/10 text-chart-5"
             isLoading={isLoading}
           />
           <StatCard
-            title="New Posts"
+            title="New this period"
             value={(postReport?.newPostsThisPeriod ?? 0).toLocaleString()}
-            icon={FileText}
-            iconClassName="bg-violet-500/10 text-violet-500"
+            icon={FilePlus}
+            iconClassName="bg-chart-3/10 text-chart-3"
             isLoading={isLoading}
           />
           <StatCard
             title="Views"
             value={(postReport?.totalViews ?? 0).toLocaleString()}
             icon={Eye}
-            iconClassName="bg-emerald-500/10 text-emerald-500"
+            iconClassName="bg-chart-2/10 text-chart-2"
             isLoading={isLoading}
           />
           <StatCard
             title="Likes"
             value={(postReport?.totalLikes ?? 0).toLocaleString()}
             icon={Heart}
-            iconClassName="bg-rose-500/10 text-rose-500"
+            iconClassName="bg-rose-500/10 text-rose-600 dark:text-rose-400"
             isLoading={isLoading}
           />
           <StatCard
             title="Comments"
             value={(postReport?.totalComments ?? 0).toLocaleString()}
             icon={MessageCircle}
-            iconClassName="bg-amber-500/10 text-amber-500"
+            iconClassName="bg-chart-4/10 text-chart-4"
             isLoading={isLoading}
           />
           <StatCard
-            title="Avg Engagement"
+            title="Avg engagement"
             value={`${(postReport?.avgEngagementRate ?? 0).toFixed(2)}%`}
             icon={TrendingUp}
             iconClassName="bg-primary/10 text-primary"
@@ -115,14 +121,11 @@ export function TopPostsSection({
           />
         </div>
 
-        <div className="overflow-x-auto -mx-2 sm:mx-0">
-          <div className="min-w-[820px] sm:min-w-0 px-2 sm:px-0">
-            <Table>
-              <TableCaption>
-                {isLoading ? "Loading..." : "Top posts by engagement"}
-              </TableCaption>
-              <TableHeader>
-                <TableRow>
+        <div className="overflow-hidden rounded-lg border border-border">
+            <Table className="min-w-[720px]">
+              <TableCaption className="sr-only">Top posts by engagement</TableCaption>
+              <TableHeader className="bg-muted/40">
+                <TableRow className="hover:bg-transparent">
                   <TableHead className="w-12">#</TableHead>
                   <TableHead>Title</TableHead>
                   <TableHead>Author</TableHead>
@@ -146,9 +149,10 @@ export function TopPostsSection({
                     </TableRow>
                   ))
                 ) : !postReport || postReport.topPosts.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={7} className="py-4">
+                  <TableRow className="hover:bg-transparent">
+                    <TableCell colSpan={7}>
                       <EmptyState
+                        compact
                         icon={FileSearch}
                         title="No posts found for this period"
                         description={
@@ -172,9 +176,9 @@ export function TopPostsSection({
                   </TableRow>
                 ) : (
                   postReport.topPosts.map((post, index) => (
-                    <TableRow key={post.id}>
+                    <TableRow key={post.id} className="hover:bg-muted/50">
                       <TableCell className="text-muted-foreground tabular-nums">{index + 1}</TableCell>
-                      <TableCell className="font-medium max-w-[280px] truncate">
+                      <TableCell className="max-w-[280px] truncate font-medium" title={post.title ?? undefined}>
                         {post.title ?? "Untitled"}
                       </TableCell>
                       <TableCell className="text-muted-foreground">{displayName(post.author)}</TableCell>
@@ -187,25 +191,26 @@ export function TopPostsSection({
                 )}
               </TableBody>
             </Table>
-          </div>
         </div>
 
         {!isLoading && postReport && postReport.tagPerformance.length > 0 && (
           <div>
-            <div className="flex items-center gap-2 text-sm font-semibold text-muted-foreground mb-3">
-              <TagsIcon className="h-4 w-4" />
+            <h3 className="mb-3 flex items-center gap-2 text-sm font-semibold text-foreground">
+              <TagsIcon className="size-4 text-muted-foreground" aria-hidden />
               Tag performance
-            </div>
-            <div className="flex flex-wrap gap-2">
+            </h3>
+            <ul className="flex flex-wrap gap-2">
               {postReport.tagPerformance.map((tag) => (
-                <Badge key={tag.id} variant="outline" className="text-xs font-normal py-1 px-2.5">
-                  {tag.name}
-                  <span className="ml-1.5 text-muted-foreground">
-                    {tag.postCount} posts &middot; {tag.totalViews.toLocaleString()} views
-                  </span>
-                </Badge>
+                <li key={tag.id}>
+                  <Badge variant="outline" className="h-auto px-2.5 py-1 text-xs font-medium">
+                    {tag.name}
+                    <span className="ml-1.5 font-normal tabular-nums text-muted-foreground">
+                      {tag.postCount} posts &middot; {tag.totalViews.toLocaleString()} views
+                    </span>
+                  </Badge>
+                </li>
               ))}
-            </div>
+            </ul>
           </div>
         )}
       </CardContent>

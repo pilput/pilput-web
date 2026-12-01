@@ -1,6 +1,7 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-@plugin "tailwindcss-animate";
 @plugin "@tailwindcss/typography";
 
 @custom-variant dark (&:is(.dark *));
@@ -166,13 +167,18 @@
   }
 }
 
+@keyframes parallax-shift {
+  from {
+    translate: 0 var(--parallax-from, 0px);
+  }
+  to {
+    translate: 0 var(--parallax-to, 48px);
+  }
+}
+
 @keyframes cursor-blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0; }
-}
-
-@keyframes shimmer {
-  100% { transform: translateX(100%); }
 }
 
 @layer utilities {
@@ -215,33 +221,41 @@
     animation: landing-float 2.2s ease-in-out infinite;
   }
 
+  /*
+   * Subtle parallax for decorative layers only; never put it on text or controls.
+   * It animates `translate`, so it composes with the `transform` in .landing-reveal
+   * but overrides Tailwind's translate-* utilities on the same element.
+   * Browsers without scroll-driven animations keep the layers static.
+   */
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .parallax-hero,
+      .parallax-view {
+        animation-name: parallax-shift;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+      }
+
+      /* Starts at rest at the top of the page, then lags behind the scroll. */
+      .parallax-hero {
+        animation-timeline: scroll(root);
+        animation-range: 0px 800px;
+      }
+
+      /* Drifts while crossing the viewport. Ancestors must use overflow-clip:
+         overflow-hidden creates a scroll container that captures view(). */
+      .parallax-view {
+        --parallax-from: -16px;
+        --parallax-to: 16px;
+        animation-timeline: view();
+      }
+    }
+  }
+
   .animate-cursor-blink {
     animation: cursor-blink 0.8s step-end infinite;
   }
 
-
-  .shimmer {
-    position: relative;
-    overflow: hidden;
-  }
-
-  .shimmer::after {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    left: 0;
-    transform: translateX(-100%);
-    background-image: linear-gradient(
-      90deg,
-      rgba(255, 255, 255, 0) 0%,
-      rgba(255, 255, 255, 0.08) 20%,
-      rgba(255, 255, 255, 0.16) 60%,
-      rgba(255, 255, 255, 0) 100%
-    );
-    animation: shimmer 2s infinite;
-    content: '';
-  }
 
   /* Glassmorphism helpers for 2026 aesthetics */
   .glass-navbar {
@@ -295,7 +309,6 @@
     .motion-ready .landing-delay-3,
     .motion-ready .landing-delay-4,
     .animate-cursor-blink,
-    .shimmer::after,
     .border-glow-hover {
       opacity: 1;
       transition: none;

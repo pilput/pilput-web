@@ -9,8 +9,9 @@ import {
   YAxis,
   Tooltip as RechartsTooltip,
   ResponsiveContainer,
-  Legend,
 } from "recharts";
+import { AlertCircle, LineChart as LineChartIcon, RefreshCw } from "lucide-react";
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   Card,
   CardContent,
@@ -23,7 +24,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { apiClient } from "@/utils/fetch";
 import { getToken } from "@/utils/Auth";
-import { cn } from "cn";
 import type { HoldingMonthlyDataResponse } from "@/types/holding";
 import { parseDecimal } from "@/types/holding";
 
@@ -90,50 +90,51 @@ interface CustomTooltipProps {
   hideValues: boolean;
 }
 
-const CustomTooltip = ({ active, payload, label, hideValues }: CustomTooltipProps) => {
-  if (active && payload && payload.length) {
-    const point = payload[0]?.payload;
-    if (!point) return null;
+const SERIES = [
+  { key: "totalInvested", name: "Total invested", color: "var(--chart-5)", dashed: false },
+  { key: "totalCurrentValue", name: "Current value", color: "var(--chart-1)", dashed: false },
+  { key: "holdingsCount", name: "Holdings count", color: "var(--chart-4)", dashed: true },
+] as const;
 
-    return (
-      <div className="rounded-lg border bg-background p-2 sm:p-3 text-xs sm:text-sm">
-        <div className="space-y-1">
-          <div className="font-medium text-foreground">
-            {formatMonthLabel(label ?? "")}
+function compact(value: number) {
+  return new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 }).format(value);
+}
+
+function SeriesSwatch({ color, dashed }: { color: string; dashed: boolean }) {
+  return dashed ? (
+    <span className="w-3 border-t-2 border-dashed" style={{ borderColor: color }} aria-hidden />
+  ) : (
+    <span className="size-2 rounded-full" style={{ backgroundColor: color }} aria-hidden />
+  );
+}
+
+const CustomTooltip = ({ active, payload, label, hideValues }: CustomTooltipProps) => {
+  if (!active || !payload?.length) return null;
+  const point = payload[0]?.payload;
+  if (!point) return null;
+
+  const rows = [
+    { ...SERIES[1], value: hideValues ? maskValue() : point.totalCurrentValue.toLocaleString() },
+    { ...SERIES[0], value: hideValues ? maskValue() : point.totalInvested.toLocaleString() },
+    { ...SERIES[2], value: point.holdingsCount.toLocaleString() },
+  ];
+
+  return (
+    <div className="min-w-48 rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+      <p className="mb-1.5 font-medium text-muted-foreground">{formatMonthLabel(label ?? "")}</p>
+      <dl className="space-y-1">
+        {rows.map((row) => (
+          <div key={row.key} className="flex items-center justify-between gap-4">
+            <dt className="flex items-center gap-1.5">
+              <SeriesSwatch color={row.color} dashed={row.dashed} />
+              {row.name}
+            </dt>
+            <dd className="font-semibold tabular-nums">{row.value}</dd>
           </div>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-muted-foreground text-[0.7rem] uppercase">
-              Current Value
-            </span>
-            <span className="font-semibold">
-              {hideValues
-                ? maskValue()
-                : point.totalCurrentValue.toLocaleString()}
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-muted-foreground text-[0.7rem] uppercase">
-              Invested
-            </span>
-            <span className="font-semibold">
-              {hideValues
-                ? maskValue()
-                : point.totalInvested.toLocaleString()}
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-4">
-            <span className="text-muted-foreground text-[0.7rem] uppercase">
-              Holdings
-            </span>
-            <span className="font-semibold">
-              {point.holdingsCount.toLocaleString()}
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-  }
-  return null;
+        ))}
+      </dl>
+    </div>
+  );
 };
 
 export default function MonthlyHoldingsChart({
@@ -146,6 +147,7 @@ export default function MonthlyHoldingsChart({
   const [data, setData] = React.useState<MonthlyChartPoint[]>([]);
   const [isLoading, setIsLoading] = React.useState<boolean>(false);
   const [error, setError] = React.useState<string | null>(null);
+  const [reloadKey, setReloadKey] = React.useState(0);
 
   const propsFilter = React.useMemo(
     (): DateFilter => ({
@@ -229,7 +231,7 @@ export default function MonthlyHoldingsChart({
     return () => {
       isCancelled = true;
     };
-  }, [filter.startMonth, filter.startYear, filter.endMonth, filter.endYear]);
+  }, [filter.startMonth, filter.startYear, filter.endMonth, filter.endYear, reloadKey]);
 
   const handleApplyFilter = () => {
     const start = parseMonthValue(draft.startDate);
@@ -253,44 +255,16 @@ export default function MonthlyHoldingsChart({
   const canUseFilterUI = Object.keys(propsFilter).length === 0;
 
   const chartData = data;
-
-
-
-  const renderLegendContent = () => (
-    <div className="mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-xs">
-      {[
-        { name: "Total Invested", color: "var(--chart-2)" },
-        { name: "Current Value", color: "var(--chart-1)" },
-        { name: "Holdings Count", color: "var(--chart-3)", dashed: true },
-      ].map((item) => (
-        <div
-          key={item.name}
-          className="inline-flex items-center gap-2"
-        >
-          <span
-            className={cn(
-              "h-2.5 w-2.5 rounded-full",
-              item.dashed && "h-0 w-4 rounded-none border-t-2 border-dashed bg-transparent"
-            )}
-            style={
-              item.dashed
-                ? { borderColor: item.color }
-                : { backgroundColor: item.color }
-            }
-          />
-          <span className="text-muted-foreground">{item.name}</span>
-        </div>
-      ))}
-    </div>
-  );
+  const latest = chartData.at(-1);
 
   return (
-    <Card className="glass-card border-glow-hover rounded-2xl overflow-hidden h-full flex flex-col justify-between transition-all duration-300">
-      <CardHeader className="px-4 py-5 sm:px-5 border-b border-border/50">
+    <Card className="h-full gap-0 rounded-xl py-0">
+      <CardHeader className="border-b border-border py-4">
         <div className="flex flex-col gap-4">
-          <div className="flex flex-col gap-1">
-            <CardTitle className="text-xl font-bold">
-              Monthly Holdings Performance
+          <div className="space-y-1">
+            <CardTitle className="flex items-center gap-2 text-base font-semibold">
+              <LineChartIcon className="size-4 text-primary" aria-hidden />
+              Monthly performance
             </CardTitle>
             <CardDescription className="text-sm">
               Total invested vs current value per month
@@ -299,10 +273,13 @@ export default function MonthlyHoldingsChart({
           {canUseFilterUI && (
             <div className="flex flex-wrap items-end gap-2 sm:gap-3">
               <div className="flex flex-col gap-1">
-                <Label className="text-xs text-muted-foreground">From</Label>
+                <Label htmlFor="monthly-chart-from" className="text-xs text-muted-foreground">
+                  From
+                </Label>
                 <Input
+                  id="monthly-chart-from"
                   type="month"
-                  className="h-8 w-[140px] text-xs sm:w-[160px]"
+                  className="h-10 w-[150px] text-sm sm:w-[160px]"
                   value={draft.startDate}
                   onChange={(e) =>
                     setDraft((p) => ({ ...p, startDate: e.target.value }))
@@ -310,10 +287,13 @@ export default function MonthlyHoldingsChart({
                 />
               </div>
               <div className="flex flex-col gap-1">
-                <Label className="text-xs text-muted-foreground">To</Label>
+                <Label htmlFor="monthly-chart-to" className="text-xs text-muted-foreground">
+                  To
+                </Label>
                 <Input
+                  id="monthly-chart-to"
                   type="month"
-                  className="h-8 w-[140px] text-xs sm:w-[160px]"
+                  className="h-10 w-[150px] text-sm sm:w-[160px]"
                   value={draft.endDate}
                   onChange={(e) =>
                     setDraft((p) => ({ ...p, endDate: e.target.value }))
@@ -323,8 +303,7 @@ export default function MonthlyHoldingsChart({
               <Button
                 type="button"
                 variant="secondary"
-                size="sm"
-                className="h-8 text-xs"
+                className="h-10 cursor-pointer"
                 onClick={handleApplyFilter}
               >
                 Apply
@@ -333,8 +312,7 @@ export default function MonthlyHoldingsChart({
                 <Button
                   type="button"
                   variant="ghost"
-                  size="sm"
-                  className="h-8 text-xs"
+                  className="h-10 cursor-pointer"
                   onClick={handleClearFilter}
                 >
                   Clear
@@ -344,79 +322,101 @@ export default function MonthlyHoldingsChart({
           )}
         </div>
       </CardHeader>
-      <CardContent className="px-4 pb-4 sm:px-5 pt-6 flex-1 flex flex-col justify-between">
-        {isLoading ? (
-          <div className="flex h-[300px] items-center justify-center rounded-lg border border-dashed border-border/60 bg-muted/10 text-xs text-muted-foreground sm:text-sm">
-            Loading monthly holdings...
-          </div>
-        ) : error ? (
-          <div className="flex h-[300px] items-center justify-center rounded-lg border border-dashed border-destructive/30 bg-destructive/5 px-4 text-center text-xs text-destructive sm:text-sm">
-            {error}
-          </div>
-        ) : chartData.length === 0 ? (
-          <div className="flex h-[300px] items-center justify-center rounded-lg border border-dashed border-border/60 bg-muted/10 px-4 text-center text-xs text-muted-foreground sm:text-sm">
-            No monthly holdings data available
-          </div>
-        ) : (
-          <div className="rounded-xl bg-muted/10 p-1 sm:p-2">
-            <div className="h-[210px] w-full sm:h-[260px]">
+      <CardContent className="flex flex-1 flex-col px-2 py-4 sm:px-4">
+        <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 px-2 text-xs text-muted-foreground">
+          {SERIES.map((item) => (
+            <span key={item.key} className="inline-flex items-center gap-1.5">
+              <SeriesSwatch color={item.color} dashed={item.dashed} />
+              {item.name}
+            </span>
+          ))}
+        </div>
+
+        <div className="relative h-[260px] w-full" aria-busy={isLoading}>
+          {isLoading ? (
+            <Skeleton className="h-full w-full rounded-lg" />
+          ) : error ? (
+            <div
+              role="alert"
+              className="flex h-full flex-col items-center justify-center gap-3 rounded-lg border border-dashed border-destructive/30 bg-destructive/5 px-4 text-center"
+            >
+              <p className="flex items-center gap-2 text-sm text-foreground">
+                <AlertCircle className="size-4 text-destructive" aria-hidden />
+                {error}
+              </p>
+              <Button
+                variant="outline"
+                size="sm"
+                className="cursor-pointer"
+                onClick={() => setReloadKey((k) => k + 1)}
+              >
+                <RefreshCw className="size-3.5" aria-hidden />
+                Retry
+              </Button>
+            </div>
+          ) : chartData.length === 0 ? (
+            <div className="flex h-full flex-col items-center justify-center gap-1 rounded-lg border border-dashed border-border px-4 text-center">
+              <p className="text-sm font-medium text-foreground">No monthly data yet</p>
+              <p className="text-xs text-muted-foreground">
+                {hasFilter ? "Try a wider date range." : "Add holdings to start tracking month by month."}
+              </p>
+            </div>
+          ) : (
+            <>
+              {!hideValues && latest && (
+                <p className="sr-only">
+                  {`${chartData.length} months shown. Latest, ${formatMonthLabel(latest.label)}: ` +
+                    `current value ${latest.totalCurrentValue.toLocaleString()}, ` +
+                    `invested ${latest.totalInvested.toLocaleString()}, ${latest.holdingsCount} holdings.`}
+                </p>
+              )}
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart
-                  data={chartData}
-                  margin={{ top: 14, right: 12, left: 12, bottom: 6 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="rgba(148, 163, 184, 0.18)" />
+                <LineChart data={chartData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
                   <XAxis
                     dataKey="label"
                     tickLine={false}
                     axisLine={false}
                     tickMargin={8}
+                    minTickGap={16}
                     tickFormatter={formatMonthLabel}
-                    tick={{ fontSize: 12, fill: "currentColor" }}
+                    tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
                   />
-                  <YAxis yAxisId="value" domain={[0, "auto"]} hide />
+                  <YAxis
+                    yAxisId="value"
+                    domain={[0, "auto"]}
+                    hide={hideValues}
+                    width={48}
+                    tickLine={false}
+                    axisLine={false}
+                    tickFormatter={compact}
+                    tick={{ fontSize: 12, fill: "var(--muted-foreground)" }}
+                  />
                   <YAxis yAxisId="count" domain={[0, "auto"]} orientation="right" hide />
-                  <RechartsTooltip content={<CustomTooltip hideValues={hideValues} />} />
-                  <Line
-                    yAxisId="value"
-                    type="monotone"
-                    dataKey="totalInvested"
-                    name="Total Invested"
-                    stroke="var(--chart-2)"
-                    strokeWidth={2.5}
-                    dot={false}
-                    activeDot={{ r: 4 }}
+                  <RechartsTooltip
+                    content={<CustomTooltip hideValues={hideValues} />}
+                    cursor={{ stroke: "var(--border)", strokeWidth: 1 }}
                   />
-                  <Line
-                    yAxisId="value"
-                    type="monotone"
-                    dataKey="totalCurrentValue"
-                    name="Current Value"
-                    stroke="var(--chart-1)"
-                    strokeWidth={2.5}
-                    dot={false}
-                    activeDot={{ r: 4 }}
-                  />
-                  <Line
-                    yAxisId="count"
-                    type="monotone"
-                    dataKey="holdingsCount"
-                    name="Holdings Count"
-                    stroke="var(--chart-3)"
-                    strokeWidth={2}
-                    dot={false}
-                    activeDot={{ r: 4 }}
-                    strokeDasharray="4 4"
-                  />
+                  {SERIES.map((series) => (
+                    <Line
+                      key={series.key}
+                      yAxisId={series.key === "holdingsCount" ? "count" : "value"}
+                      type="monotone"
+                      dataKey={series.key}
+                      name={series.name}
+                      stroke={series.color}
+                      strokeWidth={series.dashed ? 1.5 : 2}
+                      strokeDasharray={series.dashed ? "4 4" : undefined}
+                      dot={false}
+                      activeDot={{ r: 4, strokeWidth: 0 }}
+                    />
+                  ))}
                 </LineChart>
               </ResponsiveContainer>
-            </div>
-            {renderLegendContent()}
-          </div>
-        )}
+            </>
+          )}
+        </div>
       </CardContent>
     </Card>
   );
 }
-
-

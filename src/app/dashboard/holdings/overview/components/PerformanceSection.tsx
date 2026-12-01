@@ -1,24 +1,36 @@
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  Coins,
-  Info,
-  TrendingDown,
-  TrendingUp,
-} from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, TrendingDown, TrendingUp } from "lucide-react";
+import type { ComponentType, ReactNode } from "react";
 import { formatCurrency } from "@/lib/utils";
 import { cn } from "cn";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import type { PortfolioStatistics } from "../hooks/usePortfolioStatistics";
+import { MASK, gainTone, signPrefix, signedPercent } from "./value-format";
 
-function mask() {
-  return "••••••";
+function SectionCard({
+  title,
+  description,
+  icon: Icon,
+  iconTone,
+  children,
+}: {
+  title: string;
+  description?: string;
+  icon: ComponentType<{ className?: string }>;
+  iconTone: string;
+  children: ReactNode;
+}) {
+  return (
+    <Card className="gap-0 rounded-xl py-0">
+      <CardHeader className="border-b border-border py-4">
+        <CardTitle className="flex items-center gap-2 text-base font-semibold">
+          <Icon className={cn("size-4", iconTone)} aria-hidden />
+          {title}
+        </CardTitle>
+        {description && <CardDescription className="text-sm">{description}</CardDescription>}
+      </CardHeader>
+      <CardContent className="px-2 py-2 sm:px-3">{children}</CardContent>
+    </Card>
+  );
 }
 
 interface PerformerRowProps {
@@ -40,37 +52,70 @@ function PerformerRow({
   currency,
   hideValues,
 }: PerformerRowProps) {
+  const Arrow = returnPercent >= 0 ? ArrowUpRight : ArrowDownRight;
   return (
-    <div className="flex items-center justify-between rounded-lg border border-border/40 bg-muted/20 px-3 py-2 hover:bg-accent/30 transition-colors">
-      <div className="flex items-center gap-2.5 min-w-0">
-        <span className="text-[10px] font-bold text-muted-foreground/60 shrink-0 w-4">
+    <li className="flex items-center justify-between gap-3 px-2 py-2.5">
+      <div className="flex min-w-0 items-center gap-3">
+        <span
+          className="grid size-7 shrink-0 place-items-center rounded-md bg-muted text-xs font-semibold tabular-nums text-muted-foreground"
+          aria-hidden
+        >
           {rank}
         </span>
         <div className="min-w-0">
-          <p className="text-xs font-semibold truncate">{name}</p>
-          <p className="text-[10px] text-muted-foreground truncate">{platform}</p>
+          <p className="truncate text-sm font-medium text-foreground">{name}</p>
+          <p className="truncate text-xs text-muted-foreground">{platform}</p>
         </div>
       </div>
-      <div className="flex flex-col items-end ml-2 shrink-0">
-        <span
-          className={cn(
-            "text-xs font-bold tabular-nums",
-            returnPercent >= 0
-              ? "text-emerald-600 dark:text-emerald-400"
-              : "text-destructive"
-          )}
-        >
-          {hideValues
-            ? mask()
-            : `${returnPercent >= 0 ? "+" : ""}${returnPercent.toFixed(1)}%`}
+      <div className="flex shrink-0 flex-col items-end">
+        <span className={cn("inline-flex items-center gap-0.5 text-sm font-semibold tabular-nums", gainTone(returnPercent))}>
+          <Arrow className="size-3.5" aria-hidden />
+          {hideValues ? MASK : signedPercent(returnPercent)}
         </span>
         {!hideValues && (
-          <span className="text-[10px] text-muted-foreground tabular-nums">
+          <span className="text-xs tabular-nums text-muted-foreground">
+            {signPrefix(returnAmount)}
             {formatCurrency(Math.abs(returnAmount), currency)}
           </span>
         )}
       </div>
-    </div>
+    </li>
+  );
+}
+
+function PerformerList({
+  items,
+  hideValues,
+  empty,
+  rankFrom = 1,
+  descending = false,
+}: {
+  items: PortfolioStatistics["topPerformers"];
+  hideValues: boolean;
+  empty: string;
+  rankFrom?: number;
+  /** Worst list is shown lowest-first, so ranks count down from the bottom. */
+  descending?: boolean;
+}) {
+  if (items.length === 0) {
+    return <p className="px-2 py-6 text-center text-sm text-muted-foreground">{empty}</p>;
+  }
+  const last = rankFrom + items.length - 1;
+  return (
+    <ol className="divide-y divide-border">
+      {items.map((holding, idx) => (
+        <PerformerRow
+          key={holding.id ?? idx}
+          rank={descending ? last - idx : rankFrom + idx}
+          name={holding.name}
+          platform={holding.platform}
+          returnPercent={holding.returnPercent}
+          returnAmount={holding.returnAmount}
+          currency={holding.currency}
+          hideValues={hideValues}
+        />
+      ))}
+    </ol>
   );
 }
 
@@ -81,147 +126,34 @@ interface PerformanceSectionProps {
 
 export function PerformanceSection({ statistics, hideValues }: PerformanceSectionProps) {
   return (
-    <div className="grid gap-4 md:gap-5 sm:grid-cols-2 lg:grid-cols-3">
-      <Card className="glass-card border-glow-hover rounded-2xl overflow-hidden transition-all duration-300">
-        <CardHeader className="pb-3 pt-4 px-4 sm:px-5">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
-            Top Performers
-          </CardTitle>
-          <CardDescription className="text-xs">Best returns this period</CardDescription>
-        </CardHeader>
-        <CardContent className="px-4 sm:px-5 pb-4 space-y-2">
-          {statistics.topPerformers.map((holding, idx) => (
-            <PerformerRow
-              key={holding.id ?? idx}
-              rank={idx + 1}
-              name={holding.name}
-              platform={holding.platform}
-              returnPercent={holding.returnPercent}
-              returnAmount={holding.returnAmount}
-              currency={holding.currency}
-              hideValues={hideValues}
-            />
-          ))}
-        </CardContent>
-      </Card>
+    <div className="grid gap-4 md:grid-cols-2 lg:gap-6">
+      <SectionCard
+        title="Top performers"
+        description="Highest return on cost"
+        icon={TrendingUp}
+        iconTone="text-emerald-700 dark:text-emerald-400"
+      >
+        <PerformerList
+          items={statistics.topPerformers}
+          hideValues={hideValues}
+          empty="No holdings to rank yet."
+        />
+      </SectionCard>
 
-      <Card className="glass-card border-glow-hover rounded-2xl overflow-hidden transition-all duration-300">
-        <CardHeader className="pb-3 pt-4 px-4 sm:px-5">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <TrendingDown className="h-3.5 w-3.5 text-rose-500 dark:text-rose-400" />
-            Needs Review
-          </CardTitle>
-          <CardDescription className="text-xs">Lowest returns this period</CardDescription>
-        </CardHeader>
-        <CardContent className="px-4 sm:px-5 pb-4 space-y-2">
-          {statistics.worstPerformers.map((holding, idx) => (
-            <PerformerRow
-              key={holding.id ?? idx}
-              rank={idx + 1}
-              name={holding.name}
-              platform={holding.platform}
-              returnPercent={holding.returnPercent}
-              returnAmount={holding.returnAmount}
-              currency={holding.currency}
-              hideValues={hideValues}
-            />
-          ))}
-        </CardContent>
-      </Card>
-
-      <div className="space-y-4">
-        {statistics.bestAssetType && statistics.worstAssetType && (
-          <Card className="glass-card border-glow-hover rounded-2xl overflow-hidden transition-all duration-300">
-            <CardHeader className="pb-3 pt-4 px-4 sm:px-5">
-              <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                <Coins className="h-3.5 w-3.5 text-muted-foreground" />
-                Asset Type
-              </CardTitle>
-              <CardDescription className="text-xs">Best &amp; worst category</CardDescription>
-            </CardHeader>
-            <CardContent className="px-4 sm:px-5 pb-4 space-y-2.5">
-              <div className="rounded-lg border border-emerald-500/25 bg-emerald-500/5 px-3 py-2.5 dark:bg-emerald-500/10">
-                <div className="flex items-center justify-between mb-1">
-                  <div className="flex items-center gap-1.5">
-                    <ArrowUpRight className="h-3 w-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-300 truncate">
-                      {statistics.bestAssetType.name}
-                    </span>
-                  </div>
-                  <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400 tabular-nums shrink-0 ml-2">
-                    {hideValues
-                      ? mask()
-                      : `${statistics.bestAssetType.avgReturnPercent >= 0 ? "+" : ""}${statistics.bestAssetType.avgReturnPercent.toFixed(1)}%`}
-                  </span>
-                </div>
-                <p className="text-[10px] text-muted-foreground">
-                  {statistics.bestAssetType.count} assets
-                </p>
-              </div>
-
-              <div className="rounded-lg border border-destructive/25 bg-destructive/5 px-3 py-2.5 dark:bg-destructive/10">
-                <div className="flex items-center justify-between mb-1">
-                  <div className="flex items-center gap-1.5">
-                    <ArrowDownRight className="h-3 w-3 text-destructive shrink-0" />
-                    <span className="text-xs font-semibold text-destructive truncate">
-                      {statistics.worstAssetType.name}
-                    </span>
-                  </div>
-                  <span className="text-xs font-bold text-destructive tabular-nums shrink-0 ml-2">
-                    {hideValues
-                      ? mask()
-                      : `${statistics.worstAssetType.avgReturnPercent >= 0 ? "+" : ""}${statistics.worstAssetType.avgReturnPercent.toFixed(1)}%`}
-                  </span>
-                </div>
-                <p className="text-[10px] text-muted-foreground">
-                  {statistics.worstAssetType.count} assets
-                </p>
-              </div>
-            </CardContent>
-          </Card>
-        )}
-
-        <Card className="glass-card border-glow-hover rounded-2xl overflow-hidden transition-all duration-300">
-          <CardHeader className="pb-2 pt-4 px-4 sm:px-5">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <Info className="h-3.5 w-3.5 text-muted-foreground" />
-              Insights
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="px-4 sm:px-5 pb-4">
-            <div className="space-y-2 text-xs text-muted-foreground leading-relaxed">
-              <p>
-                Portfolio spans{" "}
-                <span className="font-semibold text-foreground">
-                  {statistics.totalPlatforms} platforms
-                </span>{" "}
-                &amp;{" "}
-                <span className="font-semibold text-foreground">
-                  {statistics.totalAssetTypes} asset types
-                </span>
-                .
-              </p>
-              {statistics.totalReturnPercent > 0 ? (
-                <p className="text-emerald-600 dark:text-emerald-400 font-medium">
-                  Performing well —{" "}
-                  {hideValues ? mask() : `${statistics.totalReturnPercent.toFixed(1)}%`} total
-                  return.
-                </p>
-              ) : (
-                <p className="text-destructive font-medium">
-                  Consider reviewing underperforming assets.
-                </p>
-              )}
-              <p>
-                {Object.keys(statistics.currencyBreakdown).length > 1
-                  ? "Multi-currency portfolio — watch exchange rate impact."
-                  : "Single-currency portfolio."}
-              </p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+      <SectionCard
+        title="Needs review"
+        description="Lowest return on cost"
+        icon={TrendingDown}
+        iconTone="text-destructive"
+      >
+        <PerformerList
+          items={statistics.worstPerformers}
+          hideValues={hideValues}
+          rankFrom={statistics.totalRanked - statistics.worstPerformers.length + 1}
+          descending
+          empty="Add more holdings to see which ones lag behind."
+        />
+      </SectionCard>
     </div>
   );
 }

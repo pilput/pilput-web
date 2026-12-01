@@ -3,32 +3,28 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { format, addMonths } from "date-fns";
-import { Coins, Users, ArrowRight } from "lucide-react";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-} from "@/components/ui/card";
+import { AlertCircle, ArrowRight, RefreshCw } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { formatCurrency } from "@/lib/utils";
-import { cn } from "cn";
 import type { CorporateActionItem } from "@/types/corporate-action";
 import { fetchCorporateActionsMonth as fetchMonth } from "./fetchCorporateActions";
 import { CalendarClockIcon } from "@/components/icons/TimeIcons";
+import { ActionListSkeleton, ActionRow } from "./ActionRow";
 
 const MAX_ITEMS = 5;
 
 export default function UpcomingCorporateActions() {
   const [actions, setActions] = useState<CorporateActionItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
 
   useEffect(() => {
     let cancelled = false;
 
     async function load() {
       setIsLoading(true);
+      setHasError(false);
       try {
         const now = new Date();
         const next = addMonths(now, 1);
@@ -41,7 +37,10 @@ export default function UpcomingCorporateActions() {
         const today = format(now, "yyyy-MM-dd");
         setActions([...thisMonth, ...nextMonth].filter((a) => a.date >= today));
       } catch {
-        if (!cancelled) setActions([]);
+        if (!cancelled) {
+          setActions([]);
+          setHasError(true);
+        }
       } finally {
         if (!cancelled) setIsLoading(false);
       }
@@ -51,102 +50,53 @@ export default function UpcomingCorporateActions() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [reloadKey]);
 
   const upcoming = useMemo(
-    () =>
-      [...actions]
-        .sort((a, b) => a.date.localeCompare(b.date))
-        .slice(0, MAX_ITEMS),
+    () => [...actions].sort((a, b) => a.date.localeCompare(b.date)).slice(0, MAX_ITEMS),
     [actions],
   );
 
   return (
-    <Card className="glass-card border-glow-hover rounded-2xl overflow-hidden transition-all duration-300">
-      <CardHeader className="px-4 pb-3 pt-4 sm:px-5 flex-row items-center justify-between gap-2">
-        <div className="min-w-0">
-          <CardTitle className="text-sm font-semibold flex items-center gap-2">
-            <CalendarClockIcon className="h-3.5 w-3.5 text-muted-foreground" />
-            Upcoming Corporate Actions
+    <Card className="h-full gap-0 rounded-xl py-0">
+      <CardHeader className="flex flex-row items-center justify-between gap-3 border-b border-border py-4">
+        <div className="min-w-0 space-y-1">
+          <CardTitle className="flex items-center gap-2 text-base font-semibold">
+            <CalendarClockIcon className="size-4 text-chart-5" />
+            Upcoming corporate actions
           </CardTitle>
-          <CardDescription className="text-xs mt-1">
-            Dividend &amp; RUPS events coming up
-          </CardDescription>
+          <CardDescription className="text-sm">Dividend, RUPS &amp; right issue events on IDX</CardDescription>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          className="h-8 px-2.5 text-xs gap-1 shrink-0"
-          render={<Link href="/dashboard/holdings/calendar" />}
-          nativeButton={false}
+        <Link
+          href="/dashboard/holdings/calendar"
+          className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 text-sm font-medium text-primary transition-colors duration-150 hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
         >
-          Full calendar
-          <ArrowRight className="h-3 w-3" />
-        </Button>
+          Calendar
+          <ArrowRight className="size-3.5" aria-hidden />
+        </Link>
       </CardHeader>
-      <CardContent className="px-4 pb-4 sm:px-5">
+      <CardContent className="px-2 py-2 sm:px-3">
         {isLoading ? (
-          <div className="space-y-2">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <div
-                key={i}
-                className="h-12 rounded-lg bg-muted/40 animate-pulse"
-              />
-            ))}
+          <ActionListSkeleton />
+        ) : hasError ? (
+          <div role="alert" className="flex flex-col items-center gap-2 px-4 py-6 text-center">
+            <AlertCircle className="size-5 text-destructive" aria-hidden />
+            <p className="text-sm text-foreground">Couldn&apos;t load upcoming events.</p>
+            <Button variant="outline" size="sm" className="cursor-pointer" onClick={() => setReloadKey((k) => k + 1)}>
+              <RefreshCw className="size-3.5" aria-hidden />
+              Retry
+            </Button>
           </div>
         ) : upcoming.length === 0 ? (
-          <p className="text-xs text-muted-foreground text-center py-6">
+          <p className="px-4 py-6 text-center text-sm text-muted-foreground">
             No upcoming corporate actions in the next two months.
           </p>
         ) : (
-          <div className="space-y-2">
+          <ul className="divide-y divide-border">
             {upcoming.map((action, idx) => (
-              <div
-                key={`${action.symbol}-${action.type}-${action.date}-${idx}`}
-                className="flex items-center justify-between gap-3 rounded-lg border border-border/40 bg-muted/20 px-3 py-2 hover:bg-accent/30 transition-colors"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div
-                    className={cn(
-                      "flex h-7 w-7 shrink-0 items-center justify-center rounded-full",
-                      action.type === "dividend"
-                        ? "bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
-                        : "bg-violet-500/10 text-violet-600 dark:text-violet-400",
-                    )}
-                  >
-                    {action.type === "dividend" ? (
-                      <Coins className="h-3.5 w-3.5" />
-                    ) : (
-                      <Users className="h-3.5 w-3.5" />
-                    )}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-semibold truncate">
-                      {action.symbol}{" "}
-                      <span className="text-muted-foreground font-normal">
-                        · {action.name}
-                      </span>
-                    </p>
-                    <p className="text-[10px] text-muted-foreground truncate">
-                      {action.type === "dividend" ? "Ex-date" : "RUPS"} ·{" "}
-                      {format(new Date(action.date), "d MMM yyyy")}
-                    </p>
-                  </div>
-                </div>
-                <div className="text-right shrink-0">
-                  {action.type === "dividend" && action.amount != null ? (
-                    <span className="text-xs font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
-                      {formatCurrency(action.amount, action.currency)}
-                    </span>
-                  ) : (
-                    <span className="text-[10px] text-muted-foreground">
-                      Meeting
-                    </span>
-                  )}
-                </div>
-              </div>
+              <ActionRow key={`${action.symbol}-${action.type}-${action.date}-${idx}`} action={action} />
             ))}
-          </div>
+          </ul>
         )}
       </CardContent>
     </Card>

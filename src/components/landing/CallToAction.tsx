@@ -17,13 +17,13 @@ const benefits = [
 
 const CallToAction = () => {
   return (
-    <section className="relative overflow-hidden border-t border-border/40 bg-background py-20 sm:py-24 lg:py-28">
+    <section className="relative overflow-clip border-t border-border/40 bg-background py-20 sm:py-24 lg:py-28">
 
       <div className="container relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="relative overflow-hidden rounded-3xl border border-border/40 bg-card p-8 sm:p-12 lg:p-16 landing-reveal">
+        <div className="relative overflow-clip rounded-3xl border border-border/40 bg-card p-8 sm:p-12 lg:p-16 landing-reveal">
           <div className="relative grid items-center gap-12 lg:grid-cols-[1fr_400px] lg:gap-16">
             <div className="relative max-w-2xl">
-              <PaperPlaneIllustration className="pointer-events-none absolute -top-14 left-80 hidden h-auto w-72 lg:block" />
+              <PaperPlaneIllustration className="parallax-view pointer-events-none absolute -top-14 left-80 hidden h-auto w-72 lg:block" />
               <Badge
                 variant="outline"
                 className="h-8 rounded-full border-primary/20 bg-primary/5 px-3.5 text-xs font-semibold text-primary"

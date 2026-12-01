@@ -1,4 +1,5 @@
 import Navigation from "@/components/header/Navbar";
+import Footer from "@/components/footer/Footer";
 import { apiClient } from "@/utils/fetch";
 import { Config } from "@/utils/getConfig";
 import { toSafeJsonLd } from "@/utils/sanitize";
@@ -92,6 +93,7 @@ export default async function TagPage(props: {
         relatedTags={relatedTags}
         postsPerPage={postsPerPage}
       />
+      <Footer />
     </>
   );
 }

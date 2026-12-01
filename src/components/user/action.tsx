@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { MoreHorizontal, Eye, Trash, Edit, AlertTriangle, RefreshCw, LogOut } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuGroup,
   DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
@@ -24,7 +26,6 @@ import { apiClient, isHttpError } from "@/utils/fetch";
 import { toast } from "sonner";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useRouter } from "next/navigation";
 import { clearTokens, getToken } from "@/utils/Auth";
 import type { User } from "@/types/user";
 import { editUserSchema, type EditUserFormData } from "@/lib/validation";
@@ -200,20 +201,29 @@ const UserActionComponent = ({
     <>
       <DropdownMenu>
         <DropdownMenuTrigger
-          render={<Button variant="ghost" className="h-8 w-8 p-0" />}
-        >
-          <span className="sr-only">Open menu</span>
-          <MoreHorizontal className="h-4 w-4" />
-        </DropdownMenuTrigger>
+          render={
+            <Button variant="ghost" className="h-8 w-8 p-0">
+              <span className="sr-only">Open menu</span>
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          }
+        />
         <DropdownMenuContent align="end">
-          <DropdownMenuLabel>Actions</DropdownMenuLabel>
+          <DropdownMenuGroup>
+            <DropdownMenuLabel>Actions</DropdownMenuLabel>
+          </DropdownMenuGroup>
           {!user.deleted_at && (
-            <DropdownMenuItem>
-              <Link href={`/${user.username}`} className="flex items-center">
-                <Eye className="mr-2 h-4 w-4" />
-                <span>View Profile</span>
-              </Link>
-            </DropdownMenuItem>
+            <DropdownMenuItem
+              render={
+                <Link
+                  href={`/${user.username}`}
+                  className="flex items-center"
+                >
+                  <Eye className="mr-2 h-4 w-4" />
+                  <span>View Profile</span>
+                </Link>
+              }
+            />
           )}
           {!user.deleted_at ? (
             <>
@@ -258,8 +268,7 @@ const UserActionComponent = ({
               Delete User
             </DialogTitle>
             <DialogDescription>
-              Are you sure you want to delete this user? This action cannot be
-              undone.
+              Are you sure you want to delete this user? This action cannot be undone.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">
@@ -347,8 +356,7 @@ const UserActionComponent = ({
               Restore User
             </DialogTitle>
             <DialogDescription>
-              Are you sure you want to restore this user? This will make the
-              user account active again.
+              Are you sure you want to restore this user? This will make the user account active again.
             </DialogDescription>
           </DialogHeader>
           <div className="py-4">

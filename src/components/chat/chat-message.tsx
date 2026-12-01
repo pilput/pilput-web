@@ -6,6 +6,7 @@ import { Copy, Check, Edit, ThumbsDown, ThumbsUp, Sparkles } from "lucide-react"
 import { Button } from "@/components/ui/button";
 import { cn } from "cn";
 import { Markdown } from "./markdown";
+import { ReasoningLine } from "./reasoning-line";
 
 export interface Message {
   id: string;
@@ -13,6 +14,10 @@ export interface Message {
   role: "user" | "assistant";
   createdAt: Date;
   isStreaming: boolean;
+  /** Live-only reasoning ("thinking") text; not returned for saved messages. */
+  reasoning?: string;
+  /** Seconds spent thinking, set once the answer starts. */
+  reasoningDuration?: number;
 }
 
 interface ChatMessageProps {
@@ -31,6 +36,7 @@ export function ChatMessage({
   const isAssistant = message.role === "assistant";
   const isWaitingForStream =
     isAssistant && message.isStreaming && !message.content.trim();
+  const isReasoning = isWaitingForStream && !!message.reasoning;
   const [isEditing, setIsEditing] = useState(false);
   const [editedContent, setEditedContent] = useState(message.content);
   const [hasLiked, setHasLiked] = useState<boolean | null>(null);
@@ -79,7 +85,7 @@ export function ChatMessage({
     if (message.isStreaming && messageEndRef.current) {
       messageEndRef.current.scrollIntoView({ behavior: "smooth" });
     }
-  }, [message.content, message.isStreaming]);
+  }, [message.content, message.reasoning, message.isStreaming]);
 
   return (
     <motion.div
@@ -104,8 +110,16 @@ export function ChatMessage({
                 </span>
               </div>
 
+              {message.reasoning && (
+                <ReasoningLine
+                  text={message.reasoning}
+                  running={isReasoning}
+                  duration={message.reasoningDuration}
+                />
+              )}
+
               <div className="text-sm leading-relaxed text-foreground">
-                {isWaitingForStream ? (
+                {isReasoning ? null : isWaitingForStream ? (
                   <div className="flex items-center gap-1.5 py-2">
                     <span className="h-2 w-2 animate-bounce rounded-full bg-primary/70 [animation-delay:-0.3s]" />
                     <span className="h-2 w-2 animate-bounce rounded-full bg-primary/70 [animation-delay:-0.15s]" />

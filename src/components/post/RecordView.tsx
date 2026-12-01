@@ -1,37 +1,21 @@
 "use client";
 
 import { useEffect } from "react";
-import { apiClient } from "@/utils/fetch";
-import { getToken } from "@/utils/Auth";
+import { recordPostView } from "@/utils/fetch";
 
 interface ViewRecorderProps {
   postId: string;
 }
 
+/** Records one view of `postId` when mounted, for any reader. */
 const ViewRecorder = ({ postId }: ViewRecorderProps) => {
   useEffect(() => {
-    const recordView = async () => {
-      try {
-        // Check if user is authenticated before recording view
-        const token = await getToken();
-        
-        if (token) {
-          await apiClient.post(`/api/posts/${postId}/view`, null, {
-            headers: {
-              Authorization: `Bearer ${token}`,
-            },
-          });
-        }
-      } catch (error) {
-        // Silently fail view recording to avoid disrupting user experience
-        console.error("Failed to record view:", error);
-      }
-    };
-
-    recordView();
+    // View counting must never disrupt reading: failures are only logged.
+    recordPostView(postId).catch((error) => {
+      console.error("Failed to record view:", error);
+    });
   }, [postId]);
 
-  // This component doesn't render anything visible
   return null;
 };
 

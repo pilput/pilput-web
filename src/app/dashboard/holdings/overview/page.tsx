@@ -1,58 +1,73 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
-import { Button } from "@/components/ui/button";
-import { ArrowLeft, Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
+
+import { useState, useEffect, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { CalendarRange, Eye, EyeOff, Wallet } from "lucide-react";
 import { useHoldingsStore } from "@/stores/holdingsStore";
-import HoldingSummaryCards from "@/components/dashboard/holdings/HoldingSummaryCards";
 import MonthlyHoldingsChart from "@/components/dashboard/holdings/MonthlyHoldingsChart";
-import HoldingComparison from "@/components/dashboard/holdings/HoldingComparison";
 import HoldingFilter from "@/components/dashboard/holdings/HoldingFilter";
 import UpcomingCorporateActions from "@/components/dashboard/holdings/calendar/UpcomingCorporateActions";
 import MyHoldingsCorporateActions from "@/components/dashboard/holdings/calendar/MyHoldingsCorporateActions";
-import { useCollapsedSections } from "./hooks/useCollapsedSections";
-import { usePortfolioStatistics } from "./hooks/usePortfolioStatistics";
-import { CollapsibleSection } from "./components/CollapsibleSection";
-import { OverviewHero } from "./components/OverviewHero";
-import { AllocationSection } from "./components/AllocationSection";
-import { PerformanceSection } from "./components/PerformanceSection";
+import { usePortfolioStatistics } from "@/app/dashboard/holdings/overview/hooks/usePortfolioStatistics";
+import {
+  previousMonthOf,
+  useMonthComparison,
+} from "@/app/dashboard/holdings/overview/hooks/useMonthComparison";
+import { OverviewHero } from "@/app/dashboard/holdings/overview/components/OverviewHero";
+import {
+  AllocationCard,
+  CurrencyBreakdown,
+} from "@/app/dashboard/holdings/overview/components/AllocationSection";
+import { BreakdownTable } from "@/app/dashboard/holdings/overview/components/BreakdownTable";
+import { PerformanceSection } from "@/app/dashboard/holdings/overview/components/PerformanceSection";
+import { useLocalStorageValue } from "@/hooks/useLocalStorageValue";
 
 const MONTH_NAMES = [
   "January", "February", "March", "April", "May", "June",
   "July", "August", "September", "October", "November", "December",
 ];
 
+function monthName(month: number, short = false) {
+  const name = MONTH_NAMES[month - 1] ?? String(month);
+  return short ? name.slice(0, 3) : name;
+}
+
+function SectionHeading({ id, children }: { id: string; children: ReactNode }) {
+  return (
+    <h2 id={id} className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">
+      {children}
+    </h2>
+  );
+}
+
 export default function HoldingOverviewPage() {
-  const { holdings, summary, isLoading, fetchHoldings, fetchHoldingTypes } =
-    useHoldingsStore();
+  const {
+    holdings,
+    summary,
+    isLoading,
+    selectedMonth,
+    selectedYear,
+    fetchHoldings,
+    fetchHoldingTypes,
+  } = useHoldingsStore();
 
-  const [filterMonth, setFilterMonth] = useState(
-    (new Date().getMonth() + 1).toString()
-  );
-  const [filterYear, setFilterYear] = useState(
-    new Date().getFullYear().toString()
-  );
-  const [hideValues, setHideValues] = useState(() => {
-    if (typeof window !== "undefined") {
-      return localStorage.getItem("hideHoldingValues") === "true";
-    }
-    return false;
-  });
+  // Draft values for the month picker; the page reflects the *applied* month from the store.
+  const [filterMonth, setFilterMonth] = useState(() => String(selectedMonth));
+  const [filterYear, setFilterYear] = useState(() => String(selectedYear));
+  // Shared with the holdings page; read via useSyncExternalStore so SSR and hydration agree.
+  const [hideValuesRaw, setHideValuesRaw] = useLocalStorageValue("hideHoldingValues", "false");
+  const hideValues = hideValuesRaw === "true";
 
-  const { collapsed, toggleSection } = useCollapsedSections();
   const statistics = usePortfolioStatistics(holdings, summary);
+  const comparison = useMonthComparison(selectedMonth, selectedYear);
 
   useEffect(() => {
     fetchHoldings();
     fetchHoldingTypes();
   }, [fetchHoldings, fetchHoldingTypes]);
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      localStorage.setItem("hideHoldingValues", hideValues.toString());
-    }
-  }, [hideValues]);
 
   async function handleFilter(monthOverride?: number, yearOverride?: number) {
     const month = monthOverride ?? parseInt(filterMonth, 10);
@@ -60,151 +75,143 @@ export default function HoldingOverviewPage() {
     await fetchHoldings({ month, year });
   }
 
-  const monthLabel = useMemo(() => {
-    const m = parseInt(filterMonth, 10);
-    if (m >= 1 && m <= 12) return `${MONTH_NAMES[m - 1]} ${filterYear}`;
-    return `${filterMonth}/${filterYear}`;
-  }, [filterMonth, filterYear]);
+  const monthLabel = `${monthName(selectedMonth)} ${selectedYear}`;
+  const previous = previousMonthOf(selectedMonth, selectedYear);
+  const previousLabel = monthName(previous.month, true);
+
+  const showSkeleton = isLoading && holdings.length === 0;
+  const isEmpty = !isLoading && holdings.length === 0;
 
   return (
-    <div className="flex w-full flex-col gap-6 sm:gap-8">
-      {/* ── Page Header ─────────────────────────────────── */}
-      <div className="flex flex-col gap-4">
-        <div className="flex items-center justify-between gap-4">
-          <div className="flex items-center gap-3 min-w-0">
-            <Button
-              variant="ghost"
-              size="icon"
-              className="shrink-0 -ml-2"
-              render={
-                <Link
-                  href="/dashboard/holdings"
-                  aria-label="Back to holdings"
-                />
-              }
-              nativeButton={false}
-            >
-              <ArrowLeft className="w-4 h-4" />
-            </Button>
-            <div className="min-w-0">
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight truncate">
-                  Portfolio Overview
-                </h1>
-                <span className="inline-flex items-center rounded-full border border-border/60 bg-muted/40 px-2.5 py-0.5 text-[10px] sm:text-xs font-medium tracking-wide text-muted-foreground">
-                  {monthLabel}
-                </span>
-              </div>
-              <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">
-                Analyze your investment performance across all assets.
-              </p>
-            </div>
-          </div>
+    <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+      {/* Page header */}
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">Portfolio overview</h1>
+          <p className="text-sm text-muted-foreground">
+            How your holdings stand in <span className="font-medium text-foreground">{monthLabel}</span> and what
+            changed since {monthName(previous.month)}.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
-            size="icon"
-            onClick={() => setHideValues(!hideValues)}
-            title={hideValues ? "Show values" : "Hide values"}
-            aria-label={hideValues ? "Show values" : "Hide values"}
+            className="h-10 cursor-pointer"
+            onClick={() => setHideValuesRaw(String(!hideValues))}
             aria-pressed={hideValues}
-            className="shrink-0"
           >
-            {hideValues ? (
-              <EyeOff className="w-4 h-4" />
-            ) : (
-              <Eye className="w-4 h-4" />
-            )}
+            {hideValues ? <EyeOff className="size-4" aria-hidden /> : <Eye className="size-4" aria-hidden />}
+            {hideValues ? "Show values" : "Hide values"}
           </Button>
-        </div>
-
-        <div className="rounded-xl border border-border/70 bg-muted/30 px-3 py-2.5 sm:px-4">
-          <HoldingFilter
-            month={filterMonth}
-            year={filterYear}
-            onMonthChange={setFilterMonth}
-            onYearChange={setFilterYear}
-            onFilter={handleFilter}
+          <Button
+            variant="outline"
+            className="h-10 cursor-pointer"
+            nativeButton={false}
+            render={
+              <Link href="/dashboard/holdings/calendar">
+                <CalendarRange className="size-4" aria-hidden />
+                <span className="hidden sm:inline">Corporate actions</span>
+                <span className="sr-only sm:hidden">Corporate actions</span>
+              </Link>
+            }
+          />
+          <Button
+            className="h-10 cursor-pointer"
+            nativeButton={false}
+            render={
+              <Link href="/dashboard/holdings">
+                <Wallet className="size-4" aria-hidden />
+                Holdings
+              </Link>
+            }
           />
         </div>
+      </header>
 
-        {statistics && (
-          <OverviewHero statistics={statistics} hideValues={hideValues} />
-        )}
+      <div className="rounded-xl border border-border bg-card px-3 py-2.5 shadow-xs sm:px-4">
+        <HoldingFilter
+          month={filterMonth}
+          year={filterYear}
+          onMonthChange={setFilterMonth}
+          onYearChange={setFilterYear}
+          onFilter={handleFilter}
+        />
       </div>
 
-      {/* ── Section: Summary ────────────────────────────── */}
-      <CollapsibleSection
-        id="summary"
-        label="Summary"
-        collapsed={!!collapsed.summary}
-        onToggle={toggleSection}
-      >
-        <HoldingSummaryCards
-          holdings={holdings}
-          summary={summary}
-          isLoading={isLoading}
-          hideValues={hideValues}
-        />
-      </CollapsibleSection>
+      {showSkeleton ? (
+        <div className="flex flex-col gap-6" aria-busy aria-label="Loading portfolio">
+          <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 lg:grid-cols-4 lg:gap-4">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <Skeleton key={i} className="h-[132px] rounded-xl" />
+            ))}
+          </div>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
+            <Skeleton className="h-[440px] rounded-xl lg:col-span-2" />
+            <Skeleton className="h-[440px] rounded-xl" />
+          </div>
+        </div>
+      ) : isEmpty || !statistics ? (
+        <div className="flex flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-border bg-card px-6 py-12 text-center">
+          <span className="grid size-10 place-items-center rounded-full bg-muted">
+            <Wallet className="size-5 text-muted-foreground" aria-hidden />
+          </span>
+          <p className="text-sm font-medium text-foreground">No holdings for {monthLabel}</p>
+          <p className="max-w-sm text-xs text-muted-foreground">
+            Pick another month above, or add holdings to start tracking your portfolio.
+          </p>
+          <Button
+            size="sm"
+            className="mt-2 cursor-pointer"
+            nativeButton={false}
+            render={<Link href="/dashboard/holdings">Go to holdings</Link>}
+          />
+        </div>
+      ) : (
+        <>
+          {/* 1. Headline numbers, each with its change since last month */}
+          <OverviewHero
+            statistics={statistics}
+            hideValues={hideValues}
+            comparison={comparison.isLoading ? undefined : (comparison.data?.summary ?? null)}
+            previousLabel={previousLabel}
+          />
 
-      {/* ── Section: Corporate Actions ──────────────────── */}
-      <CollapsibleSection
-        id="actions"
-        label="Corporate Actions"
-        collapsed={!!collapsed.actions}
-        onToggle={toggleSection}
-      >
-        <div className="grid gap-4 md:gap-5 lg:grid-cols-2">
+          {/* 2. Trend over time + current split */}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
+            <div className="min-w-0 lg:col-span-2">
+              <MonthlyHoldingsChart hideValues={hideValues} />
+            </div>
+            <div className="min-w-0">
+              <AllocationCard statistics={statistics} holdings={holdings} hideValues={hideValues} />
+            </div>
+          </div>
+
+          {statistics.currencyCount > 1 && <CurrencyBreakdown statistics={statistics} hideValues={hideValues} />}
+
+          {/* 3. Where the value sits and how it moved */}
+          <BreakdownTable
+            statistics={statistics}
+            comparison={comparison.data}
+            comparisonLoading={comparison.isLoading}
+            comparisonError={comparison.error}
+            onRetry={comparison.retry}
+            previousLabel={previousLabel}
+            hideValues={hideValues}
+          />
+
+          {/* 4. Individual holdings worth a look */}
+          <PerformanceSection statistics={statistics} hideValues={hideValues} />
+        </>
+      )}
+
+      {/* 5. Upcoming events (independent of the selected month) */}
+      <section aria-labelledby="corporate-actions-heading" className="flex flex-col gap-3">
+        <SectionHeading id="corporate-actions-heading">Corporate actions</SectionHeading>
+        <div className="grid gap-4 lg:grid-cols-2 lg:gap-6">
           <MyHoldingsCorporateActions holdings={holdings} />
           <UpcomingCorporateActions />
         </div>
-      </CollapsibleSection>
-
-      {/* ── Section: Allocation ─────────────────────────── */}
-      <CollapsibleSection
-        id="allocation"
-        label="Allocation"
-        collapsed={!!collapsed.allocation}
-        onToggle={toggleSection}
-      >
-        <AllocationSection
-          statistics={statistics}
-          holdings={holdings}
-          hideValues={hideValues}
-        />
-      </CollapsibleSection>
-
-      {/* ── Section: Performance ────────────────────────── */}
-      {statistics && (
-        <CollapsibleSection
-          id="performance"
-          label="Performance"
-          collapsed={!!collapsed.performance}
-          onToggle={toggleSection}
-        >
-          <PerformanceSection statistics={statistics} hideValues={hideValues} />
-        </CollapsibleSection>
-      )}
-
-      {/* ── Section: Trends ─────────────────────────────── */}
-      <CollapsibleSection
-        id="trends"
-        label="Trends"
-        collapsed={!!collapsed.trends}
-        onToggle={toggleSection}
-      >
-        <div className="space-y-4 md:space-y-5">
-          <MonthlyHoldingsChart />
-          <div className="glass-card border-glow-hover rounded-2xl p-3 sm:p-4 lg:p-5 transition-all duration-300">
-            <HoldingComparison
-              isOpen={true}
-              targetMonth={parseInt(filterMonth)}
-              targetYear={parseInt(filterYear)}
-              hideValues={hideValues}
-            />
-          </div>
-        </div>
-      </CollapsibleSection>
+      </section>
     </div>
   );
 }

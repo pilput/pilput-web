@@ -59,7 +59,7 @@ function TagPills({ post, max = 2 }: { post: Post; max?: number }) {
       {tags.map((tag) => (
         <Link
           key={tag.name}
-          href={`/tags/${tag.name}`}
+          href={`/tags/${encodeURIComponent(tag.name)}`}
           className="relative z-10 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-0.5 text-[11px] font-bold text-primary transition-colors hover:bg-primary/10"
         >
           #{tag.name}

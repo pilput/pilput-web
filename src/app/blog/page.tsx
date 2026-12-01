@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import BlogContent from "@/components/blog/BlogContent";
 import Navigation from "@/components/header/Navbar";
+import Footer from "@/components/footer/Footer";
 import SkipToContent from "@/components/a11y/SkipToContent";
 import { apiClient } from "@/utils/fetch";
 import { postsPerPage } from "@/lib/blog-feed-data";
@@ -93,6 +94,7 @@ export default async function BlogPage() {
           initialTags={tags}
         />
       </Suspense>
+      <Footer />
     </>
   );
 }

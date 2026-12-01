@@ -39,6 +39,8 @@ export interface UserReport {
   activeUsers: number;
   newUsersToday: number;
   activeUsersThisWeek: number;
+  /** Non-deleted super admins (newer API only). */
+  adminUsers?: number;
   topContributors: TopContributor[];
   growthTrend: UserGrowthData[];
 }
@@ -68,6 +70,8 @@ export interface TagPerformance {
   postCount: number;
   totalViews: number;
   totalLikes: number;
+  /** Publish time of the newest published post with this tag (newer API only). */
+  lastUsedAt?: string | null;
 }
 
 export interface PostStats {

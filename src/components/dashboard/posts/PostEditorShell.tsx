@@ -1,6 +1,5 @@
 import { useRef, useState, type DragEvent, type KeyboardEvent } from "react";
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { toast } from "sonner";
 import {
   ArrowLeft,
@@ -18,6 +17,7 @@ import {
   X,
 } from "lucide-react";
 
+import dynamic from "next/dynamic";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -29,20 +29,17 @@ import { authStore } from "@/stores/userStore";
 import { GenerateArticleDialog, type ApplyMode, type GeneratedArticle } from "./GenerateArticleDialog";
 import { cn } from "cn";
 
-const MyEditor = dynamic(
-  () => import("@/components/post/Editor"),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex h-72 w-full items-center justify-center rounded-lg border border-dashed border-border bg-muted/40">
-        <div className="flex flex-col items-center gap-2 text-muted-foreground">
-          <FileText className="size-6" aria-hidden />
-          <span className="text-sm">Loading editor…</span>
-        </div>
+const MyEditor = dynamic(() => import("@/components/post/Editor"), {
+  ssr: false,
+  loading: () => (
+    <div className="flex h-72 w-full items-center justify-center rounded-lg border border-dashed border-border bg-muted/40">
+      <div className="flex flex-col items-center gap-2 text-muted-foreground">
+        <FileText className="size-6" aria-hidden />
+        <span className="text-sm">Loading editor…</span>
       </div>
-    ),
-  }
-);
+    </div>
+  ),
+});
 
 export const MAX_TITLE_LENGTH = 150;
 export const MAX_SLUG_LENGTH = 200;
@@ -272,7 +269,7 @@ export function PostEditorShell({
               className="mb-4 flex items-center justify-between gap-3 text-xs"
             >
               <span className={errorTitle ? "text-destructive" : "text-transparent"} role={errorTitle ? "alert" : undefined}>
-                {errorTitle || " "}
+                {errorTitle || " "}
               </span>
               <span className="tabular-nums text-muted-foreground">
                 {post.title.length}/{MAX_TITLE_LENGTH}
@@ -392,38 +389,72 @@ export function PostEditorShell({
               )}
             >
               {isUploading ? (
-                <>
-                  <Loader2 className="size-7 text-primary motion-safe:animate-spin" aria-hidden />
-                  <span className="text-sm font-medium text-foreground">Uploading cover image…</span>
-                </>
+                <Loader2 className="size-7 text-primary motion-safe:animate-spin" aria-hidden />
               ) : (
-                <>
-                  <div className="grid size-10 place-items-center rounded-lg border border-border bg-background text-muted-foreground transition-colors group-hover:border-primary/40 group-hover:text-primary">
-                    <Upload className="size-5" aria-hidden />
-                  </div>
-                  <div>
-                    <span className="text-sm font-medium text-foreground">Add a cover image</span>
-                    <span className="text-xs text-muted-foreground block">
-                      Drag and drop, or browse (max 1MB)
-                    </span>
-                  </div>
-                </>
+                <Upload
+                  className="size-7 text-muted-foreground transition-colors group-hover:text-primary"
+                  aria-hidden
+                />
               )}
+              <span className="text-sm font-semibold text-foreground">
+                {isUploading ? "Uploading cover…" : isDragging ? "Drop image to upload" : "Add a cover image"}
+              </span>
+              <span className="text-xs text-muted-foreground">
+                Drag and drop or click to upload · PNG or JPG, up to 1MB
+              </span>
             </button>
           )}
+
           {errorImage && (
-            <p className="-mt-4 mb-4 text-xs text-destructive" role="alert">
+            <p role="alert" className="-mt-3 mb-4 text-sm text-destructive">
               {errorImage}
             </p>
           )}
 
-          <div className="overflow-hidden rounded-xl border border-border bg-card">
-            <MyEditor key={editorKey} content={post.body} onchange={onBodyChange} />
+          {!hasBody && canGenerate && (
+            <div className="mt-4 flex flex-col items-start gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-3">
+                <span className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-primary/20 bg-primary/10 text-primary">
+                  <Sparkles className="size-4" aria-hidden />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">Staring at a blank page?</p>
+                  <p className="text-sm text-muted-foreground">Describe your idea and let AI write a first draft.</p>
+                </div>
+              </div>
+              <Button onClick={() => setGenerateOpen(true)} className="h-9 shrink-0 cursor-pointer gap-1.5">
+                <Sparkles className="size-4" aria-hidden />
+                Generate draft
+              </Button>
+            </div>
+          )}
+
+          <div className="mt-4">
+            <MyEditor
+              key={editorKey}
+              content={post.body}
+              onchange={onBodyChange}
+              placeholder="Start writing your post…"
+              isInline={true}
+            />
           </div>
+
+          {tags.length > 0 && (
+            <div className={contentStyles.tagsSection}>
+              <p className={contentStyles.tagsSectionLabel}>Tagged in</p>
+              <div className="flex flex-wrap gap-2">
+                {tags.map((tag) => (
+                  <span key={tag} className={contentStyles.tagLink}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
         </article>
 
-        {/* Sidebar */}
-        <aside className="space-y-4 lg:sticky lg:top-32 lg:self-start">
+        {/* Settings sidebar */}
+        <aside className="flex flex-col gap-4 lg:sticky lg:top-36" aria-label="Post settings">
           <Card className="gap-0 rounded-xl py-0">
             <CardHeader className="border-b border-border py-4">
               <CardTitle className="flex items-center gap-2 text-base font-semibold">
@@ -432,30 +463,25 @@ export function PostEditorShell({
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-2 py-4">
-              <div
-                className={cn(
-                  "flex items-center rounded-md border border-input bg-background px-3 py-2",
-                  fieldRing,
-                )}
-              >
-                <label htmlFor="post-slug-input" className="sr-only">
-                  URL slug
-                </label>
+              <label htmlFor="post-slug" className="sr-only">
+                URL slug
+              </label>
+              <div className={cn("flex h-10 items-center overflow-hidden rounded-md border border-input bg-background", fieldRing)}>
+                <span className="max-w-[45%] shrink-0 truncate border-r border-border bg-muted px-2.5 py-2.5 text-xs text-muted-foreground">
+                  /{author.username}/
+                </span>
                 <input
-                  id="post-slug-input"
+                  id="post-slug"
                   value={post.slug}
                   onChange={(e) => onSlugChange(e.target.value)}
+                  className="h-full min-w-0 flex-1 bg-transparent px-2.5 text-sm text-foreground outline-none placeholder:text-muted-foreground"
+                  placeholder="your-post-title"
                   maxLength={MAX_SLUG_LENGTH}
-                  className="w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
-                  placeholder="post-url-slug"
                   aria-describedby="post-slug-hint"
                 />
               </div>
-              <p id="post-slug-hint" className="flex justify-between text-xs text-muted-foreground">
-                <span>Used in the post URL</span>
-                <span className="tabular-nums">
-                  {post.slug.length}/{MAX_SLUG_LENGTH}
-                </span>
+              <p id="post-slug-hint" className="text-xs text-muted-foreground">
+                The permalink of your post. Generated from the title.
               </p>
             </CardContent>
           </Card>

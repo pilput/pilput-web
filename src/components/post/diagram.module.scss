@@ -1,0 +1,80 @@
+// Shared by the post page (PostContent) and the editor preview.
+// The engine reads `--pele-*` from its ancestors, so diagrams follow the
+// light/dark theme without being re-rendered.
+.diagram {
+  --pele-bg: var(--card);
+  --pele-fg: var(--foreground);
+  --pele-muted: var(--muted-foreground);
+  --pele-line: var(--muted-foreground);
+  --pele-surface: var(--muted);
+  --pele-surface-alt: var(--accent);
+  --pele-border: color-mix(in oklch, var(--muted-foreground) 55%, var(--border));
+  --pele-accent: var(--primary);
+  --pele-error: var(--destructive);
+  --pele-font: "Plus Jakarta Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --pele-radius: 6px;
+  --pele-series-1: var(--chart-1);
+  --pele-series-2: var(--chart-2);
+  --pele-series-3: var(--chart-3);
+  --pele-series-4: var(--chart-4);
+  --pele-series-5: var(--chart-5);
+
+  margin: 1.5em 0;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--card);
+
+  // Keeps its width (the engine measures it) but takes no space while loading.
+  &[data-pending] {
+    height: 0;
+    margin-block: 0;
+    padding-block: 0;
+    border-block-width: 0;
+    overflow: hidden;
+  }
+}
+
+.canvas {
+  min-width: 0;
+  overflow-x: auto;
+
+  svg {
+    margin-inline: auto;
+  }
+
+  // Labels are measured at their normal weight; don't let prose links change it.
+  svg a {
+    font-weight: inherit;
+  }
+}
+
+// Editor: source on top, live preview attached below.
+.editorBlock {
+  margin: 1.5em 0;
+
+  pre {
+    margin: 0 !important; // beats the prose styles, whatever the import order
+    border-bottom-left-radius: 0 !important;
+    border-bottom-right-radius: 0 !important;
+  }
+
+  .diagram {
+    margin: 0;
+    border-top: none;
+    border-top-left-radius: 0;
+    border-top-right-radius: 0;
+    cursor: default;
+    user-select: none;
+  }
+}
+
+.hint {
+  margin: 0 !important;
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+
+  &:empty {
+    display: none;
+  }
+}

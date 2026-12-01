@@ -3,15 +3,15 @@ import {
   Area,
   AreaChart,
   CartesianGrid,
-  Legend,
   ResponsiveContainer,
   Tooltip as RechartsTooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { Activity, Trophy, UserPlus, Users, UserSearch } from "lucide-react";
+import { Activity, LineChart, Trophy, UserPlus, UserSearch, Users } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/common/EmptyState";
 import {
   Table,
   TableBody,
@@ -22,8 +22,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import type { UserReport } from "@/types/report";
-import { EmptyState } from "@/components/common/EmptyState";
-import { StatCard } from "./StatCard";
+import { StatCard } from "@/components/dashboard/StatCard";
 import { displayName } from "../utils";
 
 interface TopUsersSectionProps {
@@ -31,176 +30,217 @@ interface TopUsersSectionProps {
   isLoading: boolean;
 }
 
+const CHART_HEIGHT = 220;
+const tick = { fill: "var(--muted-foreground)", fontSize: 12 };
+
+function parseDay(value: string) {
+  // "yyyy-MM-dd" as local time so labels don't shift a day in negative UTC offsets.
+  const [y, m, d] = String(value).split("-").map(Number);
+  return y && m && d ? new Date(y, m - 1, d) : new Date(value);
+}
+
+function formatTick(value: string) {
+  const date = parseDay(value);
+  return Number.isNaN(date.getTime())
+    ? String(value)
+    : date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+type TooltipEntry = { value?: number; dataKey?: string | number };
+
+function GrowthTooltip({
+  active,
+  payload,
+  label,
+}: {
+  active?: boolean;
+  payload?: TooltipEntry[];
+  label?: string | number;
+}) {
+  if (!active || !payload?.length) return null;
+  const newUsers = payload.find((p) => p.dataKey === "newUsers")?.value ?? 0;
+  const cumulative = payload.find((p) => p.dataKey === "cumulativeUsers")?.value ?? 0;
+  return (
+    <div className="min-w-40 rounded-lg border border-border bg-popover px-3 py-2 text-xs text-popover-foreground shadow-md">
+      <p className="mb-1.5 font-medium text-muted-foreground">{label != null ? formatTick(String(label)) : ""}</p>
+      <dl className="space-y-1">
+        <div className="flex items-center justify-between gap-4">
+          <dt className="flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-chart-1" aria-hidden />
+            New users
+          </dt>
+          <dd className="font-semibold tabular-nums">{newUsers.toLocaleString()}</dd>
+        </div>
+        <div className="flex items-center justify-between gap-4">
+          <dt className="flex items-center gap-1.5">
+            <span className="size-2 rounded-full bg-chart-5" aria-hidden />
+            Cumulative
+          </dt>
+          <dd className="font-semibold tabular-nums">{cumulative.toLocaleString()}</dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
 export function TopUsersSection({ userReport, isLoading }: TopUsersSectionProps) {
   const growthChartData = useMemo(() => userReport?.growthTrend ?? [], [userReport]);
+  const periodNewUsers = growthChartData.reduce((sum, d) => sum + (d.newUsers ?? 0), 0);
 
   return (
-    <Card className="glass-card border-glow-hover rounded-2xl overflow-hidden transition-all duration-300">
-      <CardHeader className="border-b border-border/50 py-5">
-        <CardTitle className="text-xl font-bold flex items-center gap-2">
-          <Trophy className="h-5 w-5 text-amber-500" />
-          Top Users
+    <Card className="gap-0 rounded-xl py-0">
+      <CardHeader className="border-b border-border py-4">
+        <CardTitle className="flex items-center gap-2 text-base font-semibold">
+          <Trophy className="size-4 text-chart-4" aria-hidden />
+          Users
         </CardTitle>
         <CardDescription className="text-sm">
-          Users with the most published posts, views, and likes in the selected range.
+          Growth and top contributors by published posts, views, and likes in the selected range.
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-5 space-y-6">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+      <CardContent className="space-y-6 p-4 sm:p-6">
+        <div className="grid grid-cols-2 gap-3 md:grid-cols-3 lg:gap-4">
           <StatCard
-            title="Total Users"
+            title="Total users"
             value={(userReport?.totalUsers ?? 0).toLocaleString()}
             icon={Users}
-            iconClassName="bg-blue-500/10 text-blue-500"
+            iconClassName="bg-primary/10 text-primary"
             isLoading={isLoading}
           />
           <StatCard
-            title="New Users This Period"
+            title="New this period"
             value={(userReport?.newUsersThisPeriod ?? 0).toLocaleString()}
             icon={UserPlus}
-            iconClassName="bg-cyan-500/10 text-cyan-500"
+            iconClassName="bg-chart-5/10 text-chart-5"
             isLoading={isLoading}
           />
           <StatCard
-            title="Active Users"
+            title="Active users"
             value={(userReport?.activeUsers ?? 0).toLocaleString()}
             icon={Activity}
-            iconClassName="bg-teal-500/10 text-teal-500"
+            iconClassName="bg-chart-3/10 text-chart-3"
             isLoading={isLoading}
           />
         </div>
 
-        <div>
-          {isLoading ? (
-            <div className="h-[220px] flex items-center justify-center">
-              <Skeleton className="h-[190px] w-full rounded-xl" />
-            </div>
-          ) : growthChartData.length === 0 ? (
-            <div className="h-[100px] flex items-center justify-center text-muted-foreground text-sm">
-              No user growth data for this period.
-            </div>
-          ) : (
-            <ResponsiveContainer width="100%" height={220}>
-              <AreaChart data={growthChartData} margin={{ left: 0, right: 12, top: 12, bottom: 0 }}>
-                <defs>
-                  <linearGradient id="fillCumulativeUsers" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="var(--chart-2)" stopOpacity={0.35} />
-                    <stop offset="95%" stopColor="var(--chart-2)" stopOpacity={0.02} />
-                  </linearGradient>
-                </defs>
-                <CartesianGrid vertical={false} strokeDasharray="3 3" className="opacity-30" />
-                <XAxis
-                  dataKey="date"
-                  tickLine={false}
-                  axisLine={false}
-                  tickMargin={8}
-                  minTickGap={24}
-                  tickFormatter={(value) => {
-                    try {
-                      return new Date(value).toLocaleDateString("en-US", {
-                        month: "short",
-                        day: "numeric",
-                      });
-                    } catch {
-                      return value;
-                    }
-                  }}
-                />
-                <YAxis tickLine={false} axisLine={false} tickMargin={8} width={36} />
-                <RechartsTooltip
-                  content={({ active, payload, label }) => {
-                    if (active && payload && payload.length) {
-                      return (
-                        <div className="rounded-lg border bg-background p-3 text-xs">
-                          <p className="font-semibold mb-1 text-muted-foreground">{label}</p>
-                          <div className="space-y-1">
-                            <div className="flex justify-between gap-6">
-                              <span>New users</span>
-                              <span className="font-bold tabular-nums">{payload[0]?.value?.toLocaleString()}</span>
-                            </div>
-                            <div className="flex justify-between gap-6">
-                              <span>Cumulative</span>
-                              <span className="font-bold tabular-nums">{payload[1]?.value?.toLocaleString()}</span>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    }
-                    return null;
-                  }}
-                />
-                <Area
-                  dataKey="newUsers"
-                  type="monotone"
-                  fill="transparent"
-                  stroke="var(--chart-1)"
-                  strokeWidth={2}
-                  name="New Users"
-                />
-                <Area
-                  dataKey="cumulativeUsers"
-                  type="monotone"
-                  fill="url(#fillCumulativeUsers)"
-                  stroke="var(--chart-2)"
-                  strokeWidth={1.5}
-                  name="Cumulative Users"
-                />
-                <Legend verticalAlign="bottom" height={28} />
-              </AreaChart>
-            </ResponsiveContainer>
-          )}
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs text-muted-foreground">
+            <span className="text-sm font-semibold text-foreground">User growth</span>
+            <span className="flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-chart-1" aria-hidden />
+              New users
+            </span>
+            <span className="flex items-center gap-1.5">
+              <span className="size-2 rounded-full bg-chart-5" aria-hidden />
+              Cumulative
+            </span>
+          </div>
+          <div style={{ height: CHART_HEIGHT }} aria-busy={isLoading}>
+            {isLoading ? (
+              <Skeleton className="h-full w-full rounded-lg" />
+            ) : growthChartData.length === 0 ? (
+              <div className="flex h-full flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border text-center">
+                <LineChart className="size-6 text-muted-foreground" aria-hidden />
+                <p className="text-sm font-medium text-foreground">No growth data for this period</p>
+                <p className="text-xs text-muted-foreground">Try a wider date range.</p>
+              </div>
+            ) : (
+              <>
+                <p className="sr-only">
+                  {`${periodNewUsers.toLocaleString()} new users across ${growthChartData.length} days in the selected range.`}
+                </p>
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={growthChartData} margin={{ left: 0, right: 4, top: 8, bottom: 0 }}>
+                    <defs>
+                      <linearGradient id="fillCumulativeUsers" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="var(--chart-5)" stopOpacity={0.25} />
+                        <stop offset="95%" stopColor="var(--chart-5)" stopOpacity={0.02} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid vertical={false} stroke="var(--border)" />
+                    <XAxis
+                      dataKey="date"
+                      tickLine={false}
+                      axisLine={false}
+                      tickMargin={8}
+                      minTickGap={28}
+                      tick={tick}
+                      tickFormatter={formatTick}
+                    />
+                    <YAxis tickLine={false} axisLine={false} tickMargin={4} width={40} allowDecimals={false} tick={tick} />
+                    <RechartsTooltip content={<GrowthTooltip />} cursor={{ stroke: "var(--border)", strokeWidth: 1 }} />
+                    <Area
+                      dataKey="cumulativeUsers"
+                      type="monotone"
+                      fill="url(#fillCumulativeUsers)"
+                      stroke="var(--chart-5)"
+                      strokeWidth={1.5}
+                      activeDot={{ r: 3, strokeWidth: 0 }}
+                      name="Cumulative"
+                    />
+                    <Area
+                      dataKey="newUsers"
+                      type="monotone"
+                      fill="none"
+                      stroke="var(--chart-1)"
+                      strokeWidth={2}
+                      activeDot={{ r: 4, strokeWidth: 0 }}
+                      name="New users"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </>
+            )}
+          </div>
         </div>
 
-        <div className="overflow-x-auto -mx-2 sm:mx-0">
-          <div className="min-w-[720px] sm:min-w-0 px-2 sm:px-0">
-            <Table>
-              <TableCaption>
-                {isLoading ? "Loading..." : "Top contributors by post count"}
-              </TableCaption>
-              <TableHeader>
-                <TableRow>
-                  <TableHead className="w-12">#</TableHead>
-                  <TableHead>User</TableHead>
-                  <TableHead className="text-right">Posts</TableHead>
-                  <TableHead className="text-right">Views</TableHead>
-                  <TableHead className="text-right">Likes</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {isLoading ? (
-                  Array.from({ length: 5 }).map((_, i) => (
-                    <TableRow key={i}>
-                      <TableCell><Skeleton className="h-4 w-6" /></TableCell>
-                      <TableCell><Skeleton className="h-4 w-[160px]" /></TableCell>
-                      <TableCell className="text-right"><Skeleton className="h-4 w-10 ml-auto" /></TableCell>
-                      <TableCell className="text-right"><Skeleton className="h-4 w-10 ml-auto" /></TableCell>
-                      <TableCell className="text-right"><Skeleton className="h-4 w-10 ml-auto" /></TableCell>
-                    </TableRow>
-                  ))
-                ) : !userReport || userReport.topContributors.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={5} className="py-4">
-                      <EmptyState
-                        icon={UserSearch}
-                        title="No contributors found for this period"
-                        description="Pick a wider date range to see top contributors."
-                      />
-                    </TableCell>
+        <div className="overflow-hidden rounded-lg border border-border">
+          <Table className="min-w-[560px]">
+            <TableCaption className="sr-only">Top contributors by post count</TableCaption>
+            <TableHeader className="bg-muted/40">
+              <TableRow className="hover:bg-transparent">
+                <TableHead className="w-12">#</TableHead>
+                <TableHead>Contributor</TableHead>
+                <TableHead className="text-right">Posts</TableHead>
+                <TableHead className="text-right">Views</TableHead>
+                <TableHead className="text-right">Likes</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {isLoading ? (
+                Array.from({ length: 5 }).map((_, i) => (
+                  <TableRow key={i}>
+                    <TableCell><Skeleton className="h-4 w-6" /></TableCell>
+                    <TableCell><Skeleton className="h-4 w-[160px]" /></TableCell>
+                    <TableCell><Skeleton className="ml-auto h-4 w-10" /></TableCell>
+                    <TableCell><Skeleton className="ml-auto h-4 w-10" /></TableCell>
+                    <TableCell><Skeleton className="ml-auto h-4 w-10" /></TableCell>
                   </TableRow>
-                ) : (
-                  userReport.topContributors.map((contributor, index) => (
-                    <TableRow key={contributor.id}>
-                      <TableCell className="text-muted-foreground tabular-nums">{index + 1}</TableCell>
-                      <TableCell className="font-medium">{displayName(contributor)}</TableCell>
-                      <TableCell className="text-right tabular-nums">{contributor.postCount.toLocaleString()}</TableCell>
-                      <TableCell className="text-right tabular-nums">{contributor.totalViews.toLocaleString()}</TableCell>
-                      <TableCell className="text-right tabular-nums">{contributor.totalLikes.toLocaleString()}</TableCell>
-                    </TableRow>
-                  ))
-                )}
-              </TableBody>
-            </Table>
-          </div>
+                ))
+              ) : !userReport || userReport.topContributors.length === 0 ? (
+                <TableRow className="hover:bg-transparent">
+                  <TableCell colSpan={5}>
+                    <EmptyState
+                      compact
+                      icon={UserSearch}
+                      title="No contributors in this period"
+                      description="Pick a wider date range to see top contributors."
+                    />
+                  </TableCell>
+                </TableRow>
+              ) : (
+                userReport.topContributors.map((contributor, index) => (
+                  <TableRow key={contributor.id} className="hover:bg-muted/50">
+                    <TableCell className="tabular-nums text-muted-foreground">{index + 1}</TableCell>
+                    <TableCell className="font-medium">{displayName(contributor)}</TableCell>
+                    <TableCell className="text-right tabular-nums">{contributor.postCount.toLocaleString()}</TableCell>
+                    <TableCell className="text-right tabular-nums">{contributor.totalViews.toLocaleString()}</TableCell>
+                    <TableCell className="text-right tabular-nums">{contributor.totalLikes.toLocaleString()}</TableCell>
+                  </TableRow>
+                ))
+              )}
+            </TableBody>
+          </Table>
         </div>
       </CardContent>
     </Card>

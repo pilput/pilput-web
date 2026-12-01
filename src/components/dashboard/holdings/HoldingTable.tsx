@@ -8,6 +8,7 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Skeleton } from "@/components/ui/skeleton";
+import { EmptyState } from "@/components/common/EmptyState";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { Holding } from "@/types/holding";
 import HoldingTableRow from "./HoldingTableRow";
@@ -15,7 +16,6 @@ import HoldingTotalRow from "./HoldingTotalRow";
 import { ArrowUpDown, ArrowUp, ArrowDown, Wallet } from "lucide-react";
 import { getPlatformColor, getHoldingTypeColor } from "@/lib/utils";
 import { cn } from "cn";
-import { EmptyState } from "@/components/common/EmptyState";
 
 interface HoldingTableProps {
   holdings: Holding[];
@@ -43,13 +43,13 @@ function SortIcon({
   direction: SortConfig["direction"];
 }) {
   if (!isActive) {
-    return <ArrowUpDown className="ml-2 h-4 w-4 opacity-50" />;
+    return <ArrowUpDown className="size-3.5 opacity-50" aria-hidden />;
   }
 
   return direction === "asc" ? (
-    <ArrowUp className="ml-2 h-4 w-4" />
+    <ArrowUp className="size-3.5" aria-hidden />
   ) : (
-    <ArrowDown className="ml-2 h-4 w-4" />
+    <ArrowDown className="size-3.5" aria-hidden />
   );
 }
 
@@ -57,33 +57,41 @@ function HeaderCell({
   label,
   columnKey,
   className = "",
+  align = "left",
   sortConfig,
   onSort,
 }: {
   label: string;
   columnKey: string;
   className?: string;
+  align?: "left" | "right";
   sortConfig: SortConfig;
   onSort: (column: string) => void;
 }) {
+  const isActive = sortConfig.key === columnKey;
   return (
     <TableHead
-      className={cn(
-        "font-semibold cursor-pointer hover:text-foreground transition-colors",
-        className
-      )}
-      onClick={() => onSort(columnKey)}
+      className={cn("h-10 px-2", align === "right" && "text-right", className)}
+      aria-sort={isActive ? (sortConfig.direction === "asc" ? "ascending" : "descending") : "none"}
     >
-      <div className="flex items-center whitespace-nowrap">
+      <button
+        type="button"
+        onClick={() => onSort(columnKey)}
+        className={cn(
+          "inline-flex h-8 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-md px-1.5 text-xs font-semibold transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50",
+          isActive ? "text-foreground" : "text-muted-foreground",
+          align === "right" && "flex-row-reverse",
+        )}
+      >
         {label}
-        <SortIcon
-          isActive={sortConfig.key === columnKey}
-          direction={sortConfig.direction}
-        />
-      </div>
+        <SortIcon isActive={isActive} direction={sortConfig.direction} />
+      </button>
     </TableHead>
   );
 }
+
+const pillTrigger =
+  "h-8 cursor-pointer rounded-md px-3 text-xs sm:text-sm data-[active]:bg-background data-[active]:text-foreground data-[active]:shadow-xs";
 
 export default function HoldingTable({
   holdings,
@@ -221,55 +229,60 @@ export default function HoldingTable({
     selectedType !== "all";
 
   return (
-    <div className="bg-card">
-      {/* Filter Tabs */}
-      <div className="p-3 sm:p-4 border-b border-border/60 bg-muted/20 space-y-3">
-        {/* Main Filter Tabs: ALL, Platform, Type */}
-        <Tabs value={filterType} onValueChange={handleFilterTypeChange}>
-          <TabsList className="w-full sm:w-auto flex-wrap h-auto bg-background/70 p-1 border border-border/60 shadow-xs">
-            <TabsTrigger
-              value="all"
-              className="text-xs sm:text-sm data-active:bg-primary data-active:text-primary-foreground data-active:shadow-xs"
-            >
-              All Holdings
-            </TabsTrigger>
-            <TabsTrigger
-              value="platform"
-              className="text-xs sm:text-sm data-active:bg-primary data-active:text-primary-foreground data-active:shadow-xs"
-            >
-              By Platform
-            </TabsTrigger>
-            <TabsTrigger
-              value="type"
-              className="text-xs sm:text-sm data-active:bg-primary data-active:text-primary-foreground data-active:shadow-xs"
-            >
-              By Type
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+    <div>
+      {/* Table filters */}
+      <div className="space-y-3 border-b border-border p-3 sm:px-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Tabs value={filterType} onValueChange={handleFilterTypeChange}>
+            <TabsList aria-label="Group holdings" className="h-auto flex-wrap bg-muted p-1">
+              <TabsTrigger value="all" className={pillTrigger}>
+                All holdings
+              </TabsTrigger>
+              <TabsTrigger value="platform" className={pillTrigger}>
+                By platform
+              </TabsTrigger>
+              <TabsTrigger value="type" className={pillTrigger}>
+                By type
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
 
-        {/* Sub-filters based on selected main filter */}
+          <p className="text-xs text-muted-foreground sm:text-sm" aria-live="polite">
+            Showing{" "}
+            <span className="font-medium tabular-nums text-foreground">{sortedHoldings.length}</span>
+            {" "}of{" "}
+            <span className="font-medium tabular-nums text-foreground">{holdings.length}</span>
+            {" "}holdings
+            {hasTableFilter && (
+              <button
+                type="button"
+                onClick={() => handleFilterTypeChange("all")}
+                className="ml-2 cursor-pointer rounded-md px-1.5 py-0.5 text-xs font-medium text-primary transition-colors hover:bg-primary/10 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              >
+                Clear filter
+              </button>
+            )}
+          </p>
+        </div>
+
+        {/* Sub-filters */}
         {filterType === "platform" && uniquePlatforms.length > 0 && (
           <Tabs value={selectedPlatform} onValueChange={setSelectedPlatform}>
-            <TabsList className="flex-wrap h-auto gap-2 w-full sm:w-auto bg-transparent p-0">
+            <TabsList aria-label="Filter by platform" className="h-auto w-full flex-wrap justify-start gap-2 bg-transparent p-0 sm:w-auto">
               <TabsTrigger
                 value="all"
-                className="text-xs sm:text-sm bg-muted/30 hover:bg-muted/50 data-active:bg-primary data-active:text-primary-foreground rounded-md uppercase tracking-tight"
+                className="h-8 cursor-pointer rounded-md border border-border bg-background px-3 text-xs data-[active]:border-primary data-[active]:bg-primary data-[active]:text-primary-foreground"
               >
-                All Platforms
+                All platforms
               </TabsTrigger>
               {uniquePlatforms.map((platform) => (
                 <TabsTrigger
                   key={platform}
                   value={platform}
                   className={cn(
-                    "text-xs sm:text-sm bg-muted/30 hover:bg-muted/50 transition-all rounded-md uppercase tracking-tight",
-                    "data-active:ring-1 data-active:ring-current",
-                    getPlatformColor(platform)
-                      .split(" ")
-                      .filter((c) => !c.startsWith("border-"))
-                      .join(" "),
-                    "data-active:font-bold",
+                    "h-8 cursor-pointer rounded-md border px-3 text-xs font-medium transition-colors",
+                    getPlatformColor(platform),
+                    "data-[active]:ring-2 data-[active]:ring-ring data-[active]:ring-offset-1 data-[active]:ring-offset-background data-[active]:font-semibold",
                   )}
                 >
                   {platform}
@@ -281,25 +294,21 @@ export default function HoldingTable({
 
         {filterType === "type" && uniqueTypes.length > 0 && (
           <Tabs value={selectedType} onValueChange={setSelectedType}>
-            <TabsList className="flex-wrap h-auto gap-2 w-full sm:w-auto bg-transparent p-0">
+            <TabsList aria-label="Filter by type" className="h-auto w-full flex-wrap justify-start gap-2 bg-transparent p-0 sm:w-auto">
               <TabsTrigger
                 value="all"
-                className="text-xs sm:text-sm bg-muted/30 hover:bg-muted/50 data-active:bg-primary data-active:text-primary-foreground rounded-full px-4"
+                className="h-8 cursor-pointer rounded-md border border-border bg-background px-3 text-xs data-[active]:border-primary data-[active]:bg-primary data-[active]:text-primary-foreground"
               >
-                All Types
+                All types
               </TabsTrigger>
               {uniqueTypes.map((type) => (
                 <TabsTrigger
                   key={type.id}
                   value={type.id.toString()}
                   className={cn(
-                    "text-xs sm:text-sm bg-muted/30 hover:bg-muted/50 transition-all rounded-full px-4",
-                    "data-active:ring-1 data-active:ring-current",
-                    getHoldingTypeColor(type.name)
-                      .split(" ")
-                      .filter((c) => !c.startsWith("border-"))
-                      .join(" "),
-                    "data-active:font-semibold",
+                    "h-8 cursor-pointer rounded-md border px-3 text-xs font-medium transition-colors",
+                    getHoldingTypeColor(type.name),
+                    "data-[active]:ring-2 data-[active]:ring-ring data-[active]:ring-offset-1 data-[active]:ring-offset-background data-[active]:font-semibold",
                   )}
                 >
                   {type.name}
@@ -308,171 +317,100 @@ export default function HoldingTable({
             </TabsList>
           </Tabs>
         )}
-
-        {/* Filter Summary */}
-        <div className="flex items-center justify-between">
-          <p className="text-xs sm:text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">
-              {sortedHoldings.length}
-            </span>{" "}
-            of{" "}
-            <span className="font-medium text-foreground">
-              {holdings.length}
-            </span>{" "}
-            holdings
-            {filterType !== "all" && (
-              <span className="ml-2 text-xs bg-primary/10 text-primary px-2 py-0.5 rounded-full">
-                Filtered
-              </span>
-            )}
-          </p>
-        </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <Table className="min-w-[900px]">
-          <TableHeader>
-            <TableRow className="bg-muted/30 hover:bg-muted/30 border-b border-border/70">
-              <TableHead className="w-10 sm:w-12 font-semibold text-xs sm:text-sm text-center text-muted-foreground">
-                #
-              </TableHead>
-              <HeaderCell
-                label="Name"
-                columnKey="name"
-                className="text-xs sm:text-sm min-w-[140px]"
-                sortConfig={sortConfig}
-                onSort={handleSort}
-              />
-              <HeaderCell
-                label="Platform"
-                columnKey="platform"
-                className="text-xs sm:text-sm"
-                sortConfig={sortConfig}
-                onSort={handleSort}
-              />
-              <HeaderCell
-                label="Type"
-                columnKey="holding_type"
-                className="text-xs sm:text-sm"
-                sortConfig={sortConfig}
-                onSort={handleSort}
-              />
-              <HeaderCell
-                label="Invested"
-                columnKey="invested_amount"
-                className="text-xs sm:text-sm text-right"
-                sortConfig={sortConfig}
-                onSort={handleSort}
-              />
-              <HeaderCell
-                label="Current"
-                columnKey="current_value"
-                className="text-xs sm:text-sm text-right"
-                sortConfig={sortConfig}
-                onSort={handleSort}
-              />
-              <HeaderCell
-                label="P/L"
-                columnKey="realized_value"
-                className="text-xs sm:text-sm text-right"
-                sortConfig={sortConfig}
-                onSort={handleSort}
-              />
-              <HeaderCell
-                label="Return"
-                columnKey="realized_percent"
-                className="text-xs sm:text-sm text-right"
-                sortConfig={sortConfig}
-                onSort={handleSort}
-              />
-              <TableHead className="w-10 text-center"></TableHead>
-              <TableHead className="w-20 sm:w-24 font-semibold text-xs sm:text-sm text-center">
-                Actions
-              </TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {isLoading ? (
-              Array.from({ length: 5 }).map((_, i) => (
-                <TableRow key={i} className="hover:bg-muted/30">
-                  <TableCell>
-                    <Skeleton className="h-4 w-6 mx-auto" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-32" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-20" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-16" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-20 ml-auto" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-20 ml-auto" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-16 ml-auto" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-12 ml-auto" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-4 w-4 mx-auto" />
-                  </TableCell>
-                  <TableCell>
-                    <Skeleton className="h-8 w-16 mx-auto" />
-                  </TableCell>
-                </TableRow>
-              ))
-            ) : sortedHoldings.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={10} className="text-center py-6">
-                  <EmptyState
-                    icon={Wallet}
-                    title="No holdings found"
-                    description="Try another month/year, clear the table filter, or add a new holding."
-                    actions={[
-                      ...(hasTableFilter || onResetFilter
-                        ? [
-                            {
-                              label: "Clear filter",
-                              variant: "outline" as const,
-                              onClick: clearTableFilter,
-                            },
-                          ]
-                        : []),
-                      ...(onAdd
-                        ? [{ label: "Add holding", onClick: onAdd }]
-                        : []),
-                    ]}
-                  />
+      <Table className="min-w-[960px]">
+        <caption className="sr-only">
+          Holdings for the selected period. Column headers are sortable.
+        </caption>
+        <TableHeader>
+          <TableRow className="bg-muted/40 hover:bg-muted/40">
+            <TableHead className="h-10 w-10 px-2 text-center text-xs font-semibold text-muted-foreground">
+              #
+            </TableHead>
+            <HeaderCell label="Name" columnKey="name" className="min-w-[180px]" sortConfig={sortConfig} onSort={handleSort} />
+            <HeaderCell label="Platform" columnKey="platform" sortConfig={sortConfig} onSort={handleSort} />
+            <HeaderCell label="Type" columnKey="holding_type" sortConfig={sortConfig} onSort={handleSort} />
+            <HeaderCell label="Invested" columnKey="invested_amount" align="right" sortConfig={sortConfig} onSort={handleSort} />
+            <HeaderCell label="Current" columnKey="current_value" align="right" sortConfig={sortConfig} onSort={handleSort} />
+            <HeaderCell label="P/L" columnKey="realized_value" align="right" sortConfig={sortConfig} onSort={handleSort} />
+            <HeaderCell label="Return" columnKey="realized_percent" align="right" sortConfig={sortConfig} onSort={handleSort} />
+            <TableHead className="h-10 w-12 px-2">
+              <span className="sr-only">Details</span>
+            </TableHead>
+            <TableHead className="h-10 w-12 px-2">
+              <span className="sr-only">Actions</span>
+            </TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {isLoading ? (
+            Array.from({ length: 5 }).map((_, i) => (
+              <TableRow key={i} className="hover:bg-transparent">
+                <TableCell className="py-3"><Skeleton className="mx-auto h-4 w-5" /></TableCell>
+                <TableCell className="py-3">
+                  <Skeleton className="h-4 w-36" />
+                  <Skeleton className="mt-1.5 h-3 w-14" />
                 </TableCell>
+                <TableCell className="py-3"><Skeleton className="h-5 w-16 rounded-md" /></TableCell>
+                <TableCell className="py-3"><Skeleton className="h-5 w-14 rounded-md" /></TableCell>
+                <TableCell className="py-3"><Skeleton className="ml-auto h-4 w-24" /></TableCell>
+                <TableCell className="py-3"><Skeleton className="ml-auto h-4 w-24" /></TableCell>
+                <TableCell className="py-3"><Skeleton className="ml-auto h-4 w-20" /></TableCell>
+                <TableCell className="py-3"><Skeleton className="ml-auto h-4 w-14" /></TableCell>
+                <TableCell className="py-3"><Skeleton className="mx-auto size-8 rounded-md" /></TableCell>
+                <TableCell className="py-3"><Skeleton className="mx-auto size-8 rounded-md" /></TableCell>
               </TableRow>
-            ) : (
-              <>
-                {sortedHoldings.map((holding, index) => (
-                  <HoldingTableRow
-                    key={holding.id.toString()}
-                    holding={holding}
-                    index={index + 1}
-                    expandedRows={expandedRows}
-                    toggleExpand={toggleExpand}
-                    onEdit={onEdit}
-                    hideValues={hideValues}
-                  />
-                ))}
-                <HoldingTotalRow
-                  holdings={sortedHoldings}
+            ))
+          ) : sortedHoldings.length === 0 ? (
+            <TableRow className="hover:bg-transparent">
+              <TableCell colSpan={10} className="py-6 text-center">
+                <EmptyState
+                  icon={Wallet}
+                  title={hasTableFilter ? "No holdings match this filter" : "No holdings for this period"}
+                  description={
+                    hasTableFilter
+                      ? "Clear the filter to see all holdings for this month."
+                      : "Add a holding, or duplicate last month's holdings to get started."
+                  }
+                  actions={[
+                    ...(hasTableFilter || onResetFilter
+                      ? [
+                          {
+                            label: hasTableFilter ? "Clear filter" : "Go to current month",
+                            variant: "outline" as const,
+                            onClick: clearTableFilter,
+                          },
+                        ]
+                      : []),
+                    ...(onAdd
+                      ? [{ label: "Add holding", onClick: onAdd }]
+                      : []),
+                  ]}
+                />
+              </TableCell>
+            </TableRow>
+          ) : (
+            <>
+              {sortedHoldings.map((holding, index) => (
+                <HoldingTableRow
+                  key={holding.id.toString()}
+                  holding={holding}
+                  index={index + 1}
+                  expandedRows={expandedRows}
+                  toggleExpand={toggleExpand}
+                  onEdit={onEdit}
                   hideValues={hideValues}
                 />
-              </>
-            )}
-          </TableBody>
-        </Table>
-      </div>
+              ))}
+              <HoldingTotalRow
+                holdings={sortedHoldings}
+                hideValues={hideValues}
+              />
+            </>
+          )}
+        </TableBody>
+      </Table>
     </div>
   );
 }

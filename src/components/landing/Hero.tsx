@@ -168,12 +168,12 @@ const Hero = () => {
     <section className="relative flex min-h-[82vh] items-center justify-center overflow-hidden border-b border-border/40 pt-12 pb-20 sm:pt-16 sm:pb-24 lg:pt-20 lg:pb-28">
       <div className="absolute inset-0 bg-background" />
       <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(128,128,128,0.02)_1px,transparent_1px),linear-gradient(to_bottom,rgba(128,128,128,0.02)_1px,transparent_1px)] bg-size-[32px_32px] opacity-60" />
-      <div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-0 h-[640px] w-[1100px] max-w-full -translate-x-1/2 bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_12%,transparent),transparent)]" />
+      <div aria-hidden="true" className="parallax-hero pointer-events-none absolute inset-x-0 top-0 mx-auto h-[640px] w-[1100px] max-w-full [--parallax-to:80px] bg-[radial-gradient(closest-side,color-mix(in_oklch,var(--primary)_12%,transparent),transparent)]" />
 
       <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="relative flex flex-col items-center text-center">
-          <WritingIllustration className="pointer-events-none absolute -left-4 top-0 hidden h-auto w-56 landing-reveal landing-delay-2 xl:block 2xl:-left-16 2xl:w-72" />
-          <ReachIllustration className="pointer-events-none absolute -right-4 top-0 hidden h-auto w-56 landing-reveal landing-delay-3 xl:block 2xl:-right-16 2xl:w-72" />
+          <WritingIllustration className="parallax-hero pointer-events-none absolute -left-4 top-0 hidden h-auto w-56 landing-reveal landing-delay-2 xl:block 2xl:-left-16 2xl:w-72" />
+          <ReachIllustration className="parallax-hero [--parallax-to:72px] pointer-events-none absolute -right-4 top-0 hidden h-auto w-56 landing-reveal landing-delay-3 xl:block 2xl:-right-16 2xl:w-72" />
           <div className="landing-reveal">
             <Badge
               variant="outline"

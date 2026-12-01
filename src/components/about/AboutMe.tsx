@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { GitHubIcon } from "@/components/icons/GitHubIcon";
 import { XIcon } from "@/components/icons/XIcon";
 
-const techStack = ["TypeScript", "Go", "React", "Next.js", "Laravel", "Node.js"];
+const techStack = ["TypeScript", "Go", "React", "Next.js", "PHP", "Node.js"];
 
 const links: {
   name: string;

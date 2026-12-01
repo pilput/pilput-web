@@ -1,4 +1,5 @@
 import Navigation from "@/components/header/Navbar";
+import Footer from "@/components/footer/Footer";
 import Link from "next/link";
 import { Tag as TagIcon } from "lucide-react";
 import { apiClient } from "@/utils/fetch";
@@ -83,6 +84,7 @@ export default async function TagsPage() {
           <TagsBrowser tags={tags} />
         </div>
       </div>
+      <Footer />
     </>
   );
 }

@@ -16,7 +16,13 @@ import BlogPosts from "@/components/blog/BlogPosts";
 import BlogSidebarRight from "@/components/blog/BlogSidebarRight";
 import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { useScrollTopVisibility } from "@/hooks/useScrollTopVisibility";
-import { parseBlogPageQueryParam, postsPerPage } from "@/lib/blog-feed-data";
+import {
+  pageIndexFromSearch,
+  pageSearchFromIndex,
+  postsPerPage,
+  searchHref,
+  validateBlogSearch,
+} from "@/lib/blog-feed-data";
 import type { Post } from "@/types/post";
 import { apiClient } from "@/utils/fetch";
 
@@ -49,7 +55,9 @@ const BlogContent = ({
 }: BlogContentProps) => {
   const router = useRouter();
   const pathname = usePathname();
-  const searchParams = useSearchParams();
+  const search = validateBlogSearch(Object.fromEntries(useSearchParams()));
+  const urlPage = pageIndexFromSearch(search.page);
+  const urlQ = search.q ?? "";
   const skipUrlSyncFromRouter = useRef(false);
   const isInitialMount = useRef(true);
 
@@ -59,23 +67,15 @@ const BlogContent = ({
     () => initialTags ?? []
   );
   const [isLoading, setIsLoading] = useState(() => initialPosts === undefined);
-  const [currentPage, setCurrentPage] = useState(() =>
-    parseBlogPageQueryParam(searchParams.get("page"))
-  );
-  const [searchQuery, setSearchQuery] = useState(
-    () => searchParams.get("q") ?? ""
-  );
+  const [currentPage, setCurrentPage] = useState(() => urlPage);
+  const [searchQuery, setSearchQuery] = useState(() => urlQ);
   const debouncedSearchQuery = useDebouncedValue(searchQuery, 500);
   const showScrollTop = useScrollTopVisibility(400);
 
   const replaceBlogQuery = useCallback(
     (page: number, q: string) => {
-      const params = new URLSearchParams();
-      if (page > 0) params.set("page", String(page + 1));
       const dq = q.trim();
-      if (dq) params.set("q", dq);
-      const qs = params.toString();
-      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+      router.replace(searchHref(pathname, { page: pageSearchFromIndex(page), q: dq || undefined }), { scroll: false });
     },
     [pathname, router]
   );
@@ -85,11 +85,9 @@ const BlogContent = ({
       skipUrlSyncFromRouter.current = false;
       return;
     }
-    const urlPage = parseBlogPageQueryParam(searchParams.get("page"));
-    const urlQ = searchParams.get("q") ?? "";
     setCurrentPage(urlPage);
     setSearchQuery(urlQ);
-  }, [searchParams]);
+  }, [urlPage, urlQ]);
 
   const handleSearchQueryChange = useCallback((query: string) => {
     setSearchQuery(query);
@@ -188,13 +186,11 @@ const BlogContent = ({
 
   /** Keep URL in sync with the input (`searchQuery`) so `q` and `page` update immediately; any search change stays on page 1. */
   useEffect(() => {
-    const urlPage = parseBlogPageQueryParam(searchParams.get("page"));
-    const urlQ = (searchParams.get("q") ?? "").trim();
     const sq = searchQuery.trim();
     if (urlPage === currentPage && urlQ === sq) return;
     skipUrlSyncFromRouter.current = true;
     replaceBlogQuery(currentPage, searchQuery);
-  }, [currentPage, searchQuery, replaceBlogQuery, searchParams]);
+  }, [currentPage, searchQuery, replaceBlogQuery, urlPage, urlQ]);
 
   const onPageChange = useCallback((page: number) => {
     setCurrentPage(page);
@@ -221,11 +217,14 @@ const BlogContent = ({
         handleClearSearch={handleClearSearch}
         trendingTags={trendingTags}
         onTagClick={handleTagClick}
+        total={total}
+        currentPage={currentPage}
+        totalPages={Math.max(1, Math.ceil(total / postsPerPage))}
       />
 
       {/* Main Content */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
-        <div className="flex flex-col lg:flex-row gap-10">
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-16">
+        <div className="flex flex-col lg:flex-row gap-8">
           <BlogPosts
             posts={posts}
             isLoading={isLoading}

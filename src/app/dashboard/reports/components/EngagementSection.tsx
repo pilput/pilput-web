@@ -1,7 +1,8 @@
-import { Eye, Heart, MessageCircle, ThumbsUp, TrendingDown, TrendingUp } from "lucide-react";
+import { Eye, Heart, MessageCircle, Minus, ThumbsUp, TrendingDown, TrendingUp } from "lucide-react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Skeleton } from "@/components/ui/skeleton";
 import type { EngagementMetrics } from "@/types/report";
-import { StatCard } from "./StatCard";
+import { StatCard } from "@/components/dashboard/StatCard";
 
 interface EngagementSectionProps {
   engagement: EngagementMetrics | null;
@@ -10,77 +11,84 @@ interface EngagementSectionProps {
 
 export function EngagementSection({ engagement, isLoading }: EngagementSectionProps) {
   const changePercent = engagement?.periodComparison.changePercent ?? 0;
-  const changeIsPositive = changePercent > 0;
-  const changeIsNeutral = changePercent === 0;
+  const direction = changePercent > 0 ? "up" : changePercent < 0 ? "down" : "flat";
+  const TrendIcon = direction === "up" ? TrendingUp : direction === "down" ? TrendingDown : Minus;
+  const trendClass =
+    direction === "up"
+      ? "bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
+      : direction === "down"
+        ? "bg-destructive/10 text-destructive"
+        : "bg-muted text-muted-foreground";
+  const trendLabel =
+    direction === "up" ? "Up" : direction === "down" ? "Down" : "No change";
 
   return (
-    <Card className="glass-card border-glow-hover rounded-2xl overflow-hidden transition-all duration-300">
-      <CardHeader className="border-b border-border/50 py-5">
-        <CardTitle className="text-xl font-bold flex items-center gap-2">
-          <ThumbsUp className="h-5 w-5 text-primary" />
+    <Card className="gap-0 rounded-xl py-0">
+      <CardHeader className="border-b border-border py-4">
+        <CardTitle className="flex items-center gap-2 text-base font-semibold">
+          <ThumbsUp className="size-4 text-primary" aria-hidden />
           Engagement
         </CardTitle>
         <CardDescription className="text-sm">
-          Likes and comments activity for the selected date range, compared to the prior
-          period of equal length.
+          Likes and comments in the selected range, compared with the previous period of equal length.
         </CardDescription>
       </CardHeader>
-      <CardContent className="p-5">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <CardContent className="space-y-4 p-4 sm:p-6">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
           <StatCard
-            title="Total Engagements"
+            title="Total engagements"
             value={(engagement?.totalEngagements ?? 0).toLocaleString()}
             icon={ThumbsUp}
             iconClassName="bg-primary/10 text-primary"
             isLoading={isLoading}
           />
           <StatCard
-            title="Avg Likes / Post"
+            title="Avg likes / post"
             value={(engagement?.avgLikesPerPost ?? 0).toLocaleString()}
             icon={Heart}
-            iconClassName="bg-rose-500/10 text-rose-500"
+            iconClassName="bg-rose-500/10 text-rose-600 dark:text-rose-400"
             isLoading={isLoading}
           />
           <StatCard
-            title="Avg Comments / Post"
+            title="Avg comments / post"
             value={(engagement?.avgCommentsPerPost ?? 0).toLocaleString()}
             icon={MessageCircle}
-            iconClassName="bg-amber-500/10 text-amber-500"
+            iconClassName="bg-chart-4/10 text-chart-4"
             isLoading={isLoading}
           />
           <StatCard
-            title="Avg Views / Post"
+            title="Avg views / post"
             value={(engagement?.avgViewsPerPost ?? 0).toLocaleString()}
             icon={Eye}
-            iconClassName="bg-emerald-500/10 text-emerald-500"
+            iconClassName="bg-chart-2/10 text-chart-2"
             isLoading={isLoading}
           />
         </div>
 
-        {!isLoading && engagement && (
-          <div className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border border-border/50 bg-muted/20 p-4">
-            <span className="text-sm text-muted-foreground">
-              Likes this period: <span className="font-semibold text-foreground">{engagement.periodComparison.current.toLocaleString()}</span>{" "}
-              vs previous <span className="font-semibold text-foreground">{engagement.periodComparison.previous.toLocaleString()}</span>
-            </span>
-            <span
-              className={`flex items-center gap-1 text-sm font-semibold ${
-                changeIsNeutral
-                  ? "text-muted-foreground"
-                  : changeIsPositive
-                    ? "text-emerald-500"
-                    : "text-destructive"
-              }`}
-            >
-              {changeIsNeutral ? null : changeIsPositive ? (
-                <TrendingUp className="h-4 w-4" />
-              ) : (
-                <TrendingDown className="h-4 w-4" />
-              )}
-              {changeIsPositive ? "+" : ""}
-              {changePercent.toFixed(1)}%
-            </span>
-          </div>
+        {isLoading ? (
+          <Skeleton className="h-[52px] w-full rounded-lg" />
+        ) : (
+          engagement && (
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/40 px-4 py-3 text-sm">
+              <p className="text-muted-foreground">
+                Likes this period{" "}
+                <span className="font-semibold tabular-nums text-foreground">
+                  {engagement.periodComparison.current.toLocaleString()}
+                </span>{" "}
+                vs previous{" "}
+                <span className="font-semibold tabular-nums text-foreground">
+                  {engagement.periodComparison.previous.toLocaleString()}
+                </span>
+              </p>
+              <span
+                className={`inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold tabular-nums ${trendClass}`}
+              >
+                <TrendIcon className="size-3.5" aria-hidden />
+                {trendLabel} {changePercent > 0 ? "+" : ""}
+                {changePercent.toFixed(1)}%
+              </span>
+            </div>
+          )
         )}
       </CardContent>
     </Card>

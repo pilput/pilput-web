@@ -1,17 +1,18 @@
 "use client";
-import { useForm, SubmitHandler } from "react-hook-form";
+
+import { useForm, type SubmitHandler } from "react-hook-form";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
 import { Loader2, Camera } from "lucide-react";
-import { User } from "@/types/user";
+import type { User } from "@/types/user";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { getProfilePicture } from "@/utils/getImage";
 import { toast } from "sonner";
+import { getToken } from "@/utils/Auth";
 import { apiClient } from "@/utils/fetch";
-import { getCookie } from "cookies-next";
 
 interface ProfileFormData {
   username: string;
@@ -73,15 +74,13 @@ export default function ProfileTab({ user, onSubmit, loading, onProfileUpdate }:
     reader.readAsDataURL(file);
 
     try {
-      const token = getCookie("token");
+      const token = getToken();
       const formData = new FormData();
       formData.append("avatar", file);
 
-      const response = await apiClient.post("/api/users/me/image", formData, {
-        headers: { 
-          Authorization: `Bearer ${token}`,
-          "Content-Type": "multipart/form-data",
-        },
+      // No manual Content-Type: fetch must set the multipart boundary itself.
+      await apiClient.post("/api/users/me/image", formData, {
+        headers: { Authorization: `Bearer ${token}` },
       });
 
       toast.success("Profile picture updated successfully!");
