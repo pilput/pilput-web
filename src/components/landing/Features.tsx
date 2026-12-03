@@ -9,7 +9,6 @@ import {
   MessageCircle,
   PenTool,
   PieChart,
-  Star,
   TrendingUp,
   type LucideIcon,
 } from "lucide-react";
