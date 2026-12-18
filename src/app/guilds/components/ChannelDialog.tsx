@@ -131,7 +131,7 @@ export function ChannelDialog({
               </Label>
               <span
                 className={cn(
-                  "text-[11px] tabular-nums text-muted-foreground",
+                  "text-xs tabular-nums text-muted-foreground",
                   topic.length > TOPIC_MAX && "text-destructive",
                 )}
               >

@@ -248,7 +248,7 @@ const UserActionComponent = ({
             <>
               <DropdownMenuSeparator />
               <DropdownMenuItem
-                className="cursor-pointer text-emerald-600"
+                className="cursor-pointer text-emerald-700 dark:text-emerald-600"
                 onClick={() => setShowRestoreDialog(true)}
               >
                 <RefreshCw className="mr-2 h-4 w-4" />
@@ -304,7 +304,7 @@ const UserActionComponent = ({
       <Dialog open={showRevokeDialog} onOpenChange={setShowRevokeDialog}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-amber-600">
+            <DialogTitle className="flex items-center gap-2 text-amber-700 dark:text-amber-600">
               <LogOut className="h-5 w-5" />
               Revoke Sessions
             </DialogTitle>
@@ -337,7 +337,7 @@ const UserActionComponent = ({
               Cancel
             </Button>
             <Button
-              className="bg-amber-600 hover:bg-amber-700 text-white"
+              className="bg-amber-700 hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-700 text-white"
               onClick={onRevokeSessions}
               disabled={isRevoking}
             >
@@ -351,7 +351,7 @@ const UserActionComponent = ({
       <Dialog open={showRestoreDialog} onOpenChange={setShowRestoreDialog}>
         <DialogContent className="sm:max-w-[425px]">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-emerald-600">
+            <DialogTitle className="flex items-center gap-2 text-emerald-700 dark:text-emerald-600">
               <RefreshCw className="h-5 w-5" />
               Restore User
             </DialogTitle>
@@ -378,7 +378,7 @@ const UserActionComponent = ({
               Cancel
             </Button>
             <Button
-              className="bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="bg-emerald-700 hover:bg-emerald-800 dark:bg-emerald-600 dark:hover:bg-emerald-700 text-white"
               onClick={onRestore}
               disabled={isRestoring}
             >

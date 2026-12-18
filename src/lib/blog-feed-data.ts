@@ -87,6 +87,31 @@ export function pageSearchFromIndex(index: number): number | undefined {
   return index > 0 ? index + 1 : undefined;
 }
 
+export type DashboardCommentsSearch = PageSearch & {
+  q?: string;
+  status?: "hidden" | "reported" | "spam";
+  /** Post slug (per-post view). */
+  post?: string;
+};
+
+/** Parses the query for dashboard comments (`?page=&q=&status=&post=`). */
+export function validateDashboardCommentsSearch(
+  search: Record<string, unknown>
+): DashboardCommentsSearch {
+  const q = parseQueryString(search.q);
+  const post = parseQueryString(search.post);
+  const status =
+    search.status === "hidden" || search.status === "reported" || search.status === "spam"
+      ? search.status
+      : undefined;
+  return {
+    ...validatePageSearch(search),
+    ...(q ? { q } : {}),
+    ...(status ? { status } : {}),
+    ...(post ? { post } : {}),
+  };
+}
+
 /** `pathname` plus the defined search values, for `router.replace/push`. */
 export function searchHref(
   pathname: string,

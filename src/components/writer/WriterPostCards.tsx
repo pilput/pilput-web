@@ -60,7 +60,7 @@ function TagPills({ post, max = 2 }: { post: Post; max?: number }) {
         <Link
           key={tag.name}
           href={`/tags/${encodeURIComponent(tag.name)}`}
-          className="relative z-10 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-0.5 text-[11px] font-bold text-primary transition-colors hover:bg-primary/10"
+          className="relative z-10 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-0.5 text-xs font-bold text-primary transition-colors hover:bg-primary/10"
         >
           #{tag.name}
         </Link>
@@ -92,7 +92,7 @@ export function FeaturedPostCard({ post }: { post: Post }) {
   return (
     <article className="group relative overflow-hidden rounded-2xl border border-border/70 bg-card transition-shadow hover:shadow-lg">
       <Cover post={post} className="aspect-16/7 border-b border-border/60" />
-      <span className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-primary backdrop-blur">
+      <span className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-xs font-bold uppercase tracking-wide text-primary backdrop-blur">
         Latest
       </span>
       <div className="space-y-3 p-6 sm:p-7">

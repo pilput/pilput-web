@@ -115,7 +115,7 @@ export function GuildsTopBar() {
             role="status"
             title={`Realtime: ${status.label}`}
             className={cn(
-              "flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[11px] font-medium",
+              "flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-xs font-medium",
               status.pill,
             )}
           >

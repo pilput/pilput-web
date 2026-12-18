@@ -273,7 +273,7 @@ const Comment = ({ postId }: { postId: string }) => {
           </Card>
         ) : (
           comments.map((data) => (
-            <Card key={data.id} className="mb-4" role="article" aria-label={`Comment by ${data.user?.username || "Anonymous User"}`}>
+            <Card key={data.id} id={`comment-${data.id}`} className="mb-4 scroll-mt-24" role="article" aria-label={`Comment by ${data.user?.username || "Anonymous User"}`}>
               <CardContent className="p-6">
                 <div className="flex gap-4">
                   {/* Avatar */}

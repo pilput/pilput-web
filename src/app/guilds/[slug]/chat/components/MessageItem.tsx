@@ -163,12 +163,12 @@ export const MessageItem = memo(function MessageItem({
               <Link href={`/${username}`} tabIndex={-1} aria-hidden>
                 <Avatar className="mt-0.5 h-9 w-9 rounded-lg hover:opacity-90 transition-opacity">
                   <AvatarImage className="rounded-lg" src={getProfilePicture(message.author?.image || "")} alt="" />
-                  <AvatarFallback className="rounded-lg text-[10px] font-bold">{initials(username)}</AvatarFallback>
+                  <AvatarFallback className="rounded-lg text-xs font-bold">{initials(username)}</AvatarFallback>
                 </Avatar>
               </Link>
             ) : (
               <Avatar className="mt-0.5 h-9 w-9 rounded-lg">
-                <AvatarFallback className="rounded-lg text-[10px] font-bold">?</AvatarFallback>
+                <AvatarFallback className="rounded-lg text-xs font-bold">?</AvatarFallback>
               </Avatar>
             )
           ) : (
@@ -176,7 +176,7 @@ export const MessageItem = memo(function MessageItem({
               <time
                 dateTime={message.created_at ?? undefined}
                 title={format(createdAt, "PPPPp")}
-                className="invisible group-hover:visible group-focus-within:visible block pt-0.75 text-right text-[10px] leading-5 text-muted-foreground tabular-nums"
+                className="invisible group-hover:visible group-focus-within:visible block pt-0.75 text-right text-xs leading-5 text-muted-foreground tabular-nums"
               >
                 {format(createdAt, "HH:mm")}
               </time>
@@ -204,7 +204,7 @@ export const MessageItem = memo(function MessageItem({
                 <time
                   dateTime={message.created_at ?? undefined}
                   title={format(createdAt, "PPPPp")}
-                  className="text-[11px] text-muted-foreground"
+                  className="text-xs text-muted-foreground"
                 >
                   {formatStamp(createdAt)}
                 </time>
@@ -226,7 +226,7 @@ export const MessageItem = memo(function MessageItem({
                 aria-label="Edit message"
                 className="min-h-10 max-h-60 resize-none bg-background text-sm"
               />
-              <p className="flex items-center gap-1 text-[11px] text-muted-foreground">
+              <p className="flex items-center gap-1 text-xs text-muted-foreground">
                 escape to
                 <button
                   type="button"
@@ -251,7 +251,7 @@ export const MessageItem = memo(function MessageItem({
               {renderContent(message.content)}
               {message.edited_at && (
                 <span
-                  className="ml-1.5 align-baseline text-[10px] text-muted-foreground"
+                  className="ml-1.5 align-baseline text-xs text-muted-foreground"
                   title={`Edited ${format(new Date(message.edited_at), "PPPPp")}`}
                 >
                   (edited)

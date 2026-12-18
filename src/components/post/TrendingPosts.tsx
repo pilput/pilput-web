@@ -81,7 +81,7 @@ const TrendingPosts = ({ posts, isLoading, layout = "sidebar" }: TrendingPostsPr
                     className="object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                   <div className="absolute top-2 left-2 flex gap-1">
-                     <span className="bg-background text-foreground text-[10px] font-bold px-2 py-0.5 rounded-full border border-border/50 flex items-center gap-1">
+                     <span className="bg-background text-foreground text-xs font-bold px-2 py-0.5 rounded-full border border-border/50 flex items-center gap-1">
                        <Flame className="w-3 h-3 text-primary" />
                        Trending
                      </span>
@@ -168,7 +168,7 @@ const TrendingPosts = ({ posts, isLoading, layout = "sidebar" }: TrendingPostsPr
                 <h4 className="font-semibold text-sm leading-snug text-foreground group-hover:text-primary transition-colors line-clamp-2 mb-0.5">
                   {post.title || "Untitled"}
                 </h4>
-                <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
                   <span className="font-medium text-foreground/80 group-hover:text-primary transition-colors truncate max-w-[80px]">
                     @{userName}
                   </span>

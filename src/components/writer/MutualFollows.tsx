@@ -96,7 +96,7 @@ export default function MutualFollows({
         {mutuals.slice(0, 3).map((user, i) => (
           <span
             key={user.id}
-            className={`flex h-8 w-8 items-center justify-center rounded-full text-[10px] font-bold text-white ring-2 ring-card ${AVATAR_COLORS[i % AVATAR_COLORS.length]}`}
+            className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold text-white ring-2 ring-card ${AVATAR_COLORS[i % AVATAR_COLORS.length]}`}
           >
             {initialsOf(user)}
           </span>

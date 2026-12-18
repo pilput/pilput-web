@@ -41,8 +41,10 @@ import {
   User as UserIcon,
   Settings,
   LogOut,
+  MessageSquare,
 } from "lucide-react";
 import { authStore } from "@/stores/userStore";
+import { commentReportsStore } from "@/stores/comment-reports-store";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { getProfilePicture } from "@/utils/getImage";
@@ -73,6 +75,8 @@ interface NavItem {
   badge?: string;
   actionUrl?: DashboardPath;
   actionTooltip?: string;
+  /** Live count shown as a warning badge, hidden at 0. */
+  count?: "pendingCommentReports";
 }
 
 interface NavGroup {
@@ -100,6 +104,12 @@ const navMain: NavGroup[] = [
         icon: FileText,
         actionUrl: "/dashboard/posts/create",
         actionTooltip: "New Post",
+      },
+      {
+        title: "Comments",
+        url: "/dashboard/comments",
+        icon: MessageSquare,
+        count: "pendingCommentReports",
       },
       {
         title: "Tags",
@@ -182,6 +192,12 @@ function AppSidebar() {
   const user = authStore((state) => state.data);
   const isSuperAdmin = user.is_super_admin;
   const { isMobile } = useSidebar();
+  const pendingCommentReports = commentReportsStore((state) => state.pending);
+  const refreshCommentReports = commentReportsStore((state) => state.refresh);
+
+  React.useEffect(() => {
+    void refreshCommentReports();
+  }, [refreshCommentReports]);
 
   async function handleLogout() {
     await logoutUser();
@@ -229,7 +245,7 @@ function AppSidebar() {
                         Console
                       </span>
                     </div>
-                    <span className="truncate text-[11px] text-muted-foreground">
+                    <span className="truncate text-xs text-muted-foreground">
                       Workspace & Analytics
                     </span>
                   </div>
@@ -244,7 +260,7 @@ function AppSidebar() {
       <SidebarContent className="gap-1 overflow-x-hidden pt-2">
         {filteredNavMain.map((group) => (
           <SidebarGroup key={group.title} className="py-1.5">
-            <SidebarGroupLabel className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground/60 px-3">
+            <SidebarGroupLabel className="text-xs font-bold uppercase tracking-wider text-muted-foreground dark:text-muted-foreground/60 px-3">
               {group.title}
             </SidebarGroupLabel>
             <SidebarGroupContent>
@@ -293,6 +309,18 @@ function AppSidebar() {
                             </Link>
                           }
                         />
+                      )}
+
+                      {item.count === "pendingCommentReports" && pendingCommentReports > 0 && (
+                        <SidebarMenuBadge
+                          className="h-auto min-w-5 justify-center rounded-full bg-warning-subtle px-1.5 py-0.5 text-xs font-semibold tabular-nums text-warning"
+                        >
+                          <span aria-hidden>{pendingCommentReports > 99 ? "99+" : pendingCommentReports}</span>
+                          <span className="sr-only">
+                            {pendingCommentReports} reported{" "}
+                            {pendingCommentReports === 1 ? "comment" : "comments"} to review
+                          </span>
+                        </SidebarMenuBadge>
                       )}
 
                       {item.badge && (
@@ -349,7 +377,7 @@ function AppSidebar() {
                       <span className="truncate font-semibold text-foreground">
                         {displayName}
                       </span>
-                      <span className="truncate text-[11px] text-muted-foreground">
+                      <span className="truncate text-xs text-muted-foreground">
                         {user.email || `@${user.username}`}
                       </span>
                     </div>
@@ -379,14 +407,14 @@ function AppSidebar() {
                         <span className="truncate font-semibold">
                           {displayName}
                         </span>
-                        <span className="truncate text-[11px] text-muted-foreground">
+                        <span className="truncate text-xs text-muted-foreground">
                           {user.email || `@${user.username}`}
                         </span>
                       </div>
                     </div>
                     {isSuperAdmin && (
                       <div className="mt-2">
-                        <span className="inline-flex items-center gap-1 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                        <span className="inline-flex items-center gap-1 rounded bg-primary/10 px-1.5 py-0.5 text-xs font-medium text-primary">
                           <ShieldCheck className="size-3" /> Super Admin
                         </span>
                       </div>
@@ -444,7 +472,7 @@ function DashboardLayout({ children }: { children: React.ReactNode }) {
               <TooltipContent side="bottom" align="start">
                 <div className="flex items-center gap-1.5 text-xs">
                   <span>Toggle sidebar</span>
-                  <kbd className="rounded bg-muted px-1 py-0.5 text-[10px] font-mono text-muted-foreground">
+                  <kbd className="rounded bg-muted px-1 py-0.5 text-xs font-mono text-muted-foreground">
                     ⌘B
                   </kbd>
                 </div>

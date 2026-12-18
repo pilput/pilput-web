@@ -94,10 +94,6 @@ const BlogContent = ({
     setCurrentPage(0);
   }, []);
 
-  const handleTagClick = useCallback((tag: string) => {
-    handleSearchQueryChange(tag);
-  }, [handleSearchQueryChange]);
-
   const handleClearSearch = useCallback(() => {
     handleSearchQueryChange("");
   }, [handleSearchQueryChange]);
@@ -216,7 +212,6 @@ const BlogContent = ({
         setSearchQuery={handleSearchQueryChange}
         handleClearSearch={handleClearSearch}
         trendingTags={trendingTags}
-        onTagClick={handleTagClick}
         total={total}
         currentPage={currentPage}
         totalPages={Math.max(1, Math.ceil(total / postsPerPage))}
@@ -246,7 +241,7 @@ const BlogContent = ({
         <button
           type="button"
           onClick={scrollToTop}
-          className="fixed bottom-6 right-6 z-40 flex size-12 items-center justify-center rounded-full border border-primary/60 bg-primary text-primary-foreground shadow-lg cursor-pointer transition-colors duration-200 hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:bottom-8 sm:right-8"
+          className="fixed bottom-6 right-6 z-40 flex size-12 items-center justify-center rounded-full border border-primary/60 bg-primary text-primary-foreground shadow-lg cursor-pointer transition-colors duration-200 hover:bg-primary-hover dark:hover:bg-primary/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:bottom-8 sm:right-8"
           aria-label="Scroll to top"
         >
           <ArrowUp className="w-5 h-5" aria-hidden="true" />

@@ -379,7 +379,7 @@ export function ChatSidebar() {
               ? `${userData.first_name} ${userData.last_name || ""}`.trim()
               : userData.username || "User"}
           </p>
-          <p className="text-[11px] leading-none text-muted-foreground truncate">
+            <p className="text-xs leading-none text-muted-foreground truncate">
             {userData.email}
           </p>
         </div>
@@ -457,7 +457,7 @@ export function ChatSidebar() {
                 <span className="text-sm font-bold tracking-tight text-foreground">
                   pilput
                 </span>
-                <span className="rounded-md border border-primary/25 bg-primary/10 px-1 py-0.2 text-[10px] font-bold tracking-wider text-primary uppercase">
+                <span className="rounded-md border border-primary/25 bg-primary/10 px-1 py-0.2 text-xs font-bold tracking-wider text-primary uppercase">
                   AI
                 </span>
               </div>
@@ -514,7 +514,7 @@ export function ChatSidebar() {
               {/* Expanded New Chat */}
               <Button
                 nativeButton={false}
-                className="h-9 w-full justify-between rounded-lg bg-primary text-primary-foreground px-3 shadow-xs hover:bg-primary/90 transition-all cursor-pointer group-data-[collapsible=icon]:hidden"
+                className="h-9 w-full justify-between rounded-lg bg-primary text-primary-foreground px-3 shadow-xs hover:bg-primary-hover dark:hover:bg-primary/90 transition-all cursor-pointer group-data-[collapsible=icon]:hidden"
                 render={<Link href="/chat" title="New Conversation" />}
               >
                 <div className="flex items-center gap-2">
@@ -523,7 +523,7 @@ export function ChatSidebar() {
                     New Conversation
                   </span>
                 </div>
-                <kbd className="pointer-events-none hidden rounded bg-primary-foreground/20 px-1.5 py-0.5 text-[10px] font-medium text-primary-foreground sm:inline-block">
+                    <kbd className="pointer-events-none hidden rounded bg-primary-foreground/20 px-1.5 py-0.5 text-xs font-medium text-primary-foreground sm:inline-block">
                   ⌘K
                 </kbd>
               </Button>
@@ -564,7 +564,7 @@ export function ChatSidebar() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search conversations..."
-                className="h-8 w-full rounded-lg border border-sidebar-border/80 bg-sidebar-accent/30 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-primary/50 focus:bg-background focus:ring-1 focus:ring-primary/20"
+                className="h-8 w-full rounded-lg border border-sidebar-border/80 bg-sidebar-accent/30 pl-8 pr-7 text-xs text-foreground placeholder:text-muted-foreground dark:placeholder:text-muted-foreground/60 outline-none transition-colors focus:border-primary/50 focus:bg-background focus:ring-1 focus:ring-primary/20"
               />
               {searchQuery && (
                 <button
@@ -598,7 +598,7 @@ export function ChatSidebar() {
                     <p className="text-xs font-semibold text-foreground">
                       No conversations yet
                     </p>
-                    <p className="text-[11px] text-muted-foreground mt-0.5">
+                    <p className="text-xs text-muted-foreground mt-0.5">
                       Start a new conversation with AI now.
                     </p>
                   </div>
@@ -625,7 +625,7 @@ export function ChatSidebar() {
                   <p className="text-xs font-medium text-foreground">
                     No results
                   </p>
-                  <p className="text-[11px] text-muted-foreground">
+                  <p className="text-xs text-muted-foreground">
                     No chat found with title &quot;{searchQuery}&quot;
                   </p>
                   <Button
@@ -644,12 +644,12 @@ export function ChatSidebar() {
               {/* Pinned Group */}
               {pinnedConversations.length > 0 && (
                 <SidebarGroup className="group-data-[collapsible=icon]:hidden py-1">
-                  <SidebarGroupLabel className="mb-0.5 px-2 text-[11px] font-semibold text-muted-foreground/80 flex items-center justify-between">
+                  <SidebarGroupLabel className="mb-0.5 px-2 text-xs font-semibold text-muted-foreground dark:text-muted-foreground/80 flex items-center justify-between">
                     <span className="flex items-center gap-1.5">
                       <Pin className="h-3 w-3 text-primary rotate-45" />
                       Pinned
                     </span>
-                    <span className="rounded-full bg-sidebar-accent px-1.5 py-0.2 text-[10px] font-medium text-muted-foreground">
+                    <span className="rounded-full bg-sidebar-accent px-1.5 py-0.2 text-xs font-medium text-muted-foreground">
                       {pinnedConversations.length}
                     </span>
                   </SidebarGroupLabel>
@@ -667,7 +667,7 @@ export function ChatSidebar() {
                   key={group.label}
                   className="group-data-[collapsible=icon]:hidden py-1"
                 >
-                  <SidebarGroupLabel className="mb-0.5 px-2 text-[11px] font-semibold text-muted-foreground/80">
+                  <SidebarGroupLabel className="mb-0.5 px-2 text-xs font-semibold text-muted-foreground dark:text-muted-foreground/80">
                     {group.label}
                   </SidebarGroupLabel>
                   <SidebarGroupContent>
@@ -726,7 +726,7 @@ export function ChatSidebar() {
                   <span className="text-xs font-semibold text-foreground truncate leading-tight">
                     {userData.first_name || userData.username || "Account"}
                   </span>
-                  <span className="text-[11px] text-muted-foreground truncate leading-tight mt-0.5">
+                      <span className="text-xs text-muted-foreground truncate leading-tight mt-0.5">
                     {userData.email}
                   </span>
                 </div>

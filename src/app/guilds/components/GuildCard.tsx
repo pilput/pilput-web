@@ -37,7 +37,7 @@ export function GuildCard({
             className="relative w-14 h-14 text-base rounded-xl border-4 border-card"
           />
           {isMember && (
-            <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-[11px] font-medium capitalize text-primary">
+            <span className="mb-1 inline-flex items-center gap-1 rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium capitalize text-primary">
               <Check className="w-3 h-3" />
               {guild.my_role ?? "Joined"}
             </span>

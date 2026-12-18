@@ -125,7 +125,7 @@ export default function ForgotPasswordPage() {
             {isSent ? (
               <div className="flex flex-col items-center gap-4">
                 <div className="flex h-14 w-14 items-center justify-center rounded-md border border-emerald-200 bg-emerald-50 dark:border-emerald-900/60 dark:bg-emerald-950/30">
-                  <CheckCircle className="h-7 w-7 text-emerald-600 dark:text-emerald-300" />
+                  <CheckCircle className="h-7 w-7 text-emerald-700 dark:text-emerald-300" />
                 </div>
                 <p className="text-sm text-muted-foreground text-center">
                   Please check your inbox and follow the instructions to reset

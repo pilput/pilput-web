@@ -60,7 +60,7 @@ const AboutMe = () => {
               I build scalable web applications with the JavaScript ecosystem and Go, and love creating
               open-source tools and platforms that help developers and creators.
             </p>
-            <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.14em] text-muted-foreground/70">
+            <p className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-muted-foreground dark:text-muted-foreground/70">
               Tech stack
             </p>
             <ul className="mt-3 flex flex-wrap gap-2">

@@ -372,7 +372,7 @@ export default function ManageTags() {
                 >
                   <span
                     className={
-                      "grid size-5 place-items-center rounded text-[11px] font-semibold tabular-nums " +
+                      "grid size-5 place-items-center rounded text-xs font-semibold tabular-nums " +
                       (index === 0 ? "bg-primary/10 text-primary" : "bg-muted text-muted-foreground")
                     }
                     aria-hidden

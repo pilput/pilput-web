@@ -292,7 +292,7 @@ export default function LoginPage() {
                 aria-label="Sign in with GitHub"
               >
                 <GitHubIcon className="mr-2 h-4 w-4" aria-hidden="true" />
-                Github
+                GitHub
               </a>
 
               <div className="text-center text-sm text-muted-foreground">

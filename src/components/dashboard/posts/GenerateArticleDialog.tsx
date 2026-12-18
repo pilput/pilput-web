@@ -148,7 +148,7 @@ export function GenerateArticleDialog({
       <Dialog open={open} onOpenChange={handleOpenChange}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader className="items-center text-center">
-            <span className="flex size-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400">
+            <span className="flex size-12 items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400">
               <Crown className="size-6" aria-hidden />
             </span>
             <DialogTitle className="mt-2 text-lg font-bold">AI drafts are a premium feature</DialogTitle>

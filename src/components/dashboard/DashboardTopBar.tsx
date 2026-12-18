@@ -30,6 +30,7 @@ const SECTION_LABELS: [prefix: string, label: string][] = [
   ["/dashboard/posts/create", "New post"],
   ["/dashboard/posts/edit", "Edit post"],
   ["/dashboard/posts", "Posts"],
+  ["/dashboard/comments", "Comments"],
   ["/dashboard/tags", "Tags"],
   ["/dashboard/holdings/overview", "Portfolio overview"],
   ["/dashboard/holdings/calendar", "Corporate actions"],

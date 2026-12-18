@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { Search, X } from "lucide-react";
 import { cn } from "cn";
 
@@ -8,7 +9,6 @@ interface BlogHeroProps {
   setSearchQuery: (query: string) => void;
   handleClearSearch: () => void;
   trendingTags: string[];
-  onTagClick: (tag: string) => void;
   total: number;
   currentPage: number;
   totalPages: number;
@@ -25,7 +25,6 @@ const BlogHero = ({
   setSearchQuery,
   handleClearSearch,
   trendingTags,
-  onTagClick,
   total,
   currentPage,
   totalPages,
@@ -86,15 +85,13 @@ const BlogHero = ({
             All
           </button>
           {tags.map((tag) => (
-            <button
+            <Link
               key={tag}
-              type="button"
-              onClick={() => onTagClick(tag)}
-              aria-pressed={searchQuery === tag}
+              href={`/tags/${encodeURIComponent(tag)}`}
               className={tagPillClass}
             >
               #{tag}
-            </button>
+            </Link>
           ))}
         </div>
 

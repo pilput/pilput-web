@@ -31,7 +31,7 @@ const PostRow = ({ post }: PostRowProps) => {
         >
           <Avatar className="size-6">
             <AvatarImage src={getProfilePicture(post.user?.image || "")} alt="" />
-            <AvatarFallback className="bg-primary/10 text-[10px] font-bold text-primary">
+            <AvatarFallback className="bg-primary/10 text-xs font-bold text-primary">
               {username.slice(0, 2).toUpperCase()}
             </AvatarFallback>
           </Avatar>

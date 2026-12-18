@@ -170,7 +170,7 @@ export default function GuildsClient() {
         <GuildBanner guildId="pilput-guilds" className="absolute inset-0 h-full sm:h-full" />
         <div className="relative flex flex-col md:flex-row md:items-end md:justify-between gap-5 px-5 py-8 sm:px-8 sm:py-10">
           <div className="space-y-2 max-w-lg">
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/70 px-2.5 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background/70 px-2.5 py-0.5 text-xs font-medium text-muted-foreground backdrop-blur">
               <Compass className="w-3 h-3" />
               Communities
             </span>

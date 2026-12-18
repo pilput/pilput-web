@@ -63,7 +63,7 @@ const PostGridCard = ({ post }: PostGridCardProps) => {
                   src={getProfilePicture(post.user?.image || "")}
                   alt={post.user?.username || "Author"}
                 />
-                <AvatarFallback className="text-[10px] font-bold bg-primary/5 text-primary">
+                <AvatarFallback className="text-xs font-bold bg-primary/5 text-primary">
                   {post.user?.username?.[0] || "A"}
                 </AvatarFallback>
               </Avatar>

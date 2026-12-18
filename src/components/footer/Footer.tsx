@@ -72,7 +72,7 @@ const Footer = () => {
 
           {navColumns.map((col) => (
             <div key={col.heading} className="space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground/60">
+              <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground dark:text-muted-foreground/60">
                 {col.heading}
               </p>
               <ul className="space-y-2.5">
@@ -94,7 +94,7 @@ const Footer = () => {
         <div className="my-10 h-px w-full bg-border/70" />
 
         <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs text-muted-foreground/70">
+          <p className="text-xs text-muted-foreground dark:text-muted-foreground/70">
             &copy; {currentYear} pilput.net - Built for focus, performance &amp; creators.
           </p>
 

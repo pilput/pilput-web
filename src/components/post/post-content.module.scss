@@ -272,18 +272,23 @@
   }
 
   .codeLanguage {
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.08em;
     font-weight: 700;
-    color: color-mix(in oklch, var(--code-fg) 78%, var(--muted-foreground));
+    // Code-block label on the dark code surface (design pass 1).
+    color: #a3aca6;
+
+    :global(.dark) & {
+      color: color-mix(in oklch, var(--code-fg) 78%, var(--muted-foreground));
+    }
   }
 
   .codeCopyButton {
     border: 1px solid color-mix(in oklch, var(--code-border) 85%, transparent);
     background: color-mix(in oklch, black 15%, var(--code-bg-bottom));
     color: var(--code-fg);
-    font-size: 0.72rem;
+    font-size: 0.75rem;
     line-height: 1;
     font-weight: 600;
     border-radius: 6px;

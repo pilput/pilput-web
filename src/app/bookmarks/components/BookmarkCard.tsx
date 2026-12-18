@@ -59,7 +59,7 @@ export function BookmarkCard({ row, folders, busy, onEdit, onRemove, onMove }: B
               <div className="space-y-2.5 text-left">
                 <div className="space-y-1">
                   {row.name && (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-primary uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 text-xs font-semibold text-primary uppercase tracking-wider">
                       <Tag className="w-3 h-3" />
                       Customized Title
                     </span>
@@ -123,7 +123,7 @@ export function BookmarkCard({ row, folders, busy, onEdit, onRemove, onMove }: B
 
                 {row.notes && (
                   <div className="mt-3.5 p-3 rounded-lg border border-amber-500/20 bg-amber-500/5 dark:bg-amber-500/10 relative">
-                    <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400 font-semibold mb-1">
+                    <div className="flex items-center gap-1.5 text-xs text-amber-700 dark:text-amber-400 font-semibold mb-1">
                       <Tag className="w-3 h-3" />
                       <span>My Note:</span>
                     </div>
@@ -174,7 +174,7 @@ export function BookmarkCard({ row, folders, busy, onEdit, onRemove, onMove }: B
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-[11px] text-muted-foreground font-medium hidden sm:inline">
+                  <span className="text-xs text-muted-foreground font-medium hidden sm:inline">
                     Folder:
                   </span>
                   <Select

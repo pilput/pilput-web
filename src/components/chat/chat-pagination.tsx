@@ -50,7 +50,7 @@ export function ChatPagination({
       )}
 
       {!hasMore && currentCount > 0 && (
-        <p className="py-1 text-center text-[11px] text-muted-foreground/50">
+        <p className="py-1 text-center text-xs text-muted-foreground dark:text-muted-foreground/50">
           All {currentCount} conversations loaded
         </p>
       )}

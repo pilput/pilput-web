@@ -220,7 +220,7 @@ export default function Signup() {
                   )}
                   {!errors.username && usernameStatus === "available" && (
                     <CheckCircle2
-                      className="absolute right-3 top-3 h-4 w-4 text-green-600"
+                      className="absolute right-3 top-3 h-4 w-4 text-emerald-700 dark:text-green-600"
                       aria-hidden="true"
                     />
                   )}
@@ -328,7 +328,7 @@ export default function Signup() {
               aria-label="Sign up with GitHub"
             >
               <GitHubIcon className="mr-2 h-4 w-4" aria-hidden="true" />
-              Github
+              GitHub
             </a>
 
             <div className="text-center text-sm text-muted-foreground">

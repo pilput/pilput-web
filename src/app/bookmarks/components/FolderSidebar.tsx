@@ -53,7 +53,7 @@ function SidebarItem({
       </div>
       <div className="flex items-center gap-1.5 shrink-0">
         <span className={cn(
-          "text-[10px] font-bold px-2 py-0.5 rounded-full border",
+          "text-xs font-bold px-2 py-0.5 rounded-full border",
           active
             ? "bg-primary/20 border-primary/30 text-primary"
             : "bg-muted border-border text-muted-foreground"

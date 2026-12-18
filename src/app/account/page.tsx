@@ -76,6 +76,7 @@ export default function AccountPage() {
         headers: { Authorization: `Bearer ${token}` },
       });
       setUser(response.data.data);
+      toast.success("Profile updated successfully!");
     } catch (error) {
       ErrorHandlerAPI(error);
     } finally {
@@ -83,7 +84,7 @@ export default function AccountPage() {
     }
   };
 
-  const handlePasswordUpdate = async (data: PasswordUpdateFormData) => {
+  const handlePasswordUpdate = async (data: PasswordUpdateFormData): Promise<boolean> => {
     setPasswordLoading(true);
     try {
       await apiClient.patch(
@@ -96,8 +97,11 @@ export default function AccountPage() {
           headers: { Authorization: `Bearer ${token}` },
         },
       );
+      toast.success("Password updated successfully!");
+      return true;
     } catch (error) {
       ErrorHandlerAPI(error);
+      return false;
     } finally {
       setPasswordLoading(false);
     }

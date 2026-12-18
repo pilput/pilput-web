@@ -75,7 +75,7 @@ export default function NotFound() {
               </span>
               <span className="text-left leading-tight">
                 <span className="block text-xs font-bold">Wrong turn!</span>
-                <span className="block text-[11px] text-muted-foreground">
+                <span className="block text-xs text-muted-foreground">
                   Nothing down this road
                 </span>
               </span>
@@ -89,7 +89,7 @@ export default function NotFound() {
               </span>
               <span className="text-left leading-tight">
                 <span className="block text-xs font-bold">Boo! Empty here</span>
-                <span className="block text-[11px] text-muted-foreground">
+                <span className="block text-xs text-muted-foreground">
                   Just dust bunnies
                 </span>
               </span>

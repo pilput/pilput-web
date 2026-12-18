@@ -38,6 +38,7 @@ import { authStore } from "@/stores/userStore";
 import { getToken, RemoveToken } from "@/utils/Auth";
 import { apiClient, isHttpError } from "@/utils/fetch";
 import { getProfilePicture } from "@/utils/getImage";
+import { useDebouncedValue } from "@/hooks/useDebouncedValue";
 import { AddUserDialog } from "@/components/dashboard/users/AddUserDialog";
 import { RevokeAllSessionsDialog } from "@/components/dashboard/users/RevokeAllSessionsDialog";
 import {
@@ -112,6 +113,8 @@ function ManageUser() {
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
   const [search, setSearch] = useState(() => urlQ);
+  // Filtering runs on the server; debounce so typing doesn't fire a request per key.
+  const debouncedSearch = useDebouncedValue(search.trim(), 300);
   const [roleFilter, setRoleFilter] = useState<string>(() => urlRole);
   const [deletedFilter, setDeletedFilter] = useState<string>(() => urlStatusFilter);
   // Single sort key "column:direction" so the UI reads as one clear choice
@@ -187,20 +190,6 @@ function ManageUser() {
     setOffset(0);
   }, []);
 
-  const filteredUsers = useMemo(() => {
-    return users.filter((user) => {
-      const matchesSearch =
-        !search ||
-        user.username.toLowerCase().includes(search.toLowerCase()) ||
-        user.email.toLowerCase().includes(search.toLowerCase());
-      const matchesRole =
-        roleFilter === "all" ||
-        (roleFilter === "admin" && user.is_super_admin) ||
-        (roleFilter === "user" && !user.is_super_admin);
-      return matchesSearch && matchesRole;
-    });
-  }, [users, search, roleFilter]);
-
   const handleAuthError = useCallback((error: unknown): boolean => {
     if (isHttpError(error)) {
       if (error.response?.status === 401) {
@@ -225,6 +214,8 @@ function ManageUser() {
             limit: limit,
             offset: fetchOffset,
             deleted: deletedFilter,
+            search: debouncedSearch || undefined,
+            role: roleFilter !== "all" ? roleFilter : undefined,
             order_by: orderBy,
             order_direction: orderDirection,
             orderBy,
@@ -261,7 +252,7 @@ function ManageUser() {
         setIsLoading(false);
       }
     },
-    [limit, deletedFilter, orderBy, orderDirection, handleAuthError]
+    [limit, deletedFilter, debouncedSearch, roleFilter, orderBy, orderDirection, handleAuthError]
   );
 
   // KPI row; bumped after a user is created. limit=1: only the counts are used.
@@ -304,6 +295,8 @@ function ManageUser() {
             limit,
             offset,
             deleted: deletedFilter,
+            search: debouncedSearch || undefined,
+            role: roleFilter !== "all" ? roleFilter : undefined,
             order_by: orderBy,
             order_direction: orderDirection,
             orderBy,
@@ -352,7 +345,7 @@ function ManageUser() {
     return () => {
       ignore = true;
     };
-  }, [fetchAuth, offset, deletedFilter, limit, orderBy, orderDirection, handleAuthError]);
+  }, [fetchAuth, offset, deletedFilter, debouncedSearch, roleFilter, limit, orderBy, orderDirection, handleAuthError]);
 
   function changeOffset(newOffset: number) {
     if (newOffset >= 0 && newOffset < total) {
@@ -474,7 +467,7 @@ function ManageUser() {
               <Input
                 id="users-search"
                 type="search"
-                placeholder="Username or email on this page"
+                placeholder="Username, name, or email"
                 value={search}
                 onChange={(e) => handleSearchChange(e.target.value)}
                 className="h-10 pl-9"
@@ -630,24 +623,24 @@ function ManageUser() {
                           </TableCell>
                         </TableRow>
                       ))
-                    : filteredUsers.length === 0
+                    : users.length === 0
                       ? (
                         <TableRow className="hover:bg-transparent">
                           <TableCell colSpan={8}>
                             <EmptyState
                               icon={UserSearch}
                               title={
-                                users.length === 0
+                                !hasActiveFilters
                                   ? "No users yet"
                                   : "No users match your search or filter"
                               }
                               description={
-                                users.length === 0
+                                !hasActiveFilters
                                   ? "Newly registered users will appear here."
                                   : "Try a different keyword, role, or status filter."
                               }
                               actions={
-                                users.length === 0
+                                !hasActiveFilters
                                   ? []
                                   : [{ label: "Clear filters", variant: "outline", onClick: clearFilters }]
                               }
@@ -655,7 +648,7 @@ function ManageUser() {
                           </TableCell>
                         </TableRow>
                         )
-                      : filteredUsers.map((user, index) => (
+                      : users.map((user, index) => (
                           <TableRow key={user.id} className="hover:bg-muted/50">
                             <TableCell className="pl-4 text-muted-foreground tabular-nums">
                               {index + 1 + offset}

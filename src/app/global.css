@@ -13,7 +13,7 @@
   --card-foreground: oklch(0.18 0.012 155);
   --popover: oklch(1 0 0);
   --popover-foreground: oklch(0.18 0.012 155);
-  --primary: oklch(0.55 0.17 155);
+  --primary: oklch(0.507 0.138 150.6); /* #007A38 */
   --primary-foreground: oklch(0.99 0.005 155);
   --secondary: oklch(0.96 0.006 155);
   --secondary-foreground: oklch(0.2 0.012 155);
@@ -21,11 +21,20 @@
   --muted-foreground: oklch(0.48 0.015 155);
   --accent: oklch(0.94 0.012 155);
   --accent-foreground: oklch(0.2 0.012 155);
-  --destructive: oklch(0.58 0.22 25);
+  --destructive: oklch(0.535 0.203 27.6); /* #C81E1E */
   --destructive-foreground: oklch(0.99 0.02 230);
+  /* Hover darkens: 85% base + 15% foreground. */
+  --primary-hover: color-mix(in oklch, var(--primary) 85%, var(--foreground));
+  --destructive-hover: color-mix(in oklch, var(--destructive) 85%, var(--foreground));
+  /* Pass 1 subtle/status tokens (Light). */
+  --primary-subtle: #e6f4ec;
+  --destructive-subtle: #fef2f2;
+  --warning: #b45309;
+  --warning-subtle: #fffbeb;
+  --success-subtle: #ecfdf5;
   --border: oklch(0.92 0.006 155);
   --input: oklch(0.92 0.006 155);
-  --ring: oklch(0.55 0.17 155);
+  --ring: oklch(0.507 0.138 150.6); /* #007A38 */
   --chart-1: oklch(0.65 0.18 150);
   --chart-2: oklch(0.60 0.15 180);
   --chart-3: oklch(0.70 0.16 120);
@@ -34,12 +43,12 @@
   --radius: 0.75rem;
   --sidebar: oklch(0.99 0.003 155);
   --sidebar-foreground: oklch(0.18 0.012 155);
-  --sidebar-primary: oklch(0.55 0.17 155);
+  --sidebar-primary: oklch(0.507 0.138 150.6); /* #007A38 */
   --sidebar-primary-foreground: oklch(0.99 0.005 155);
   --sidebar-accent: oklch(0.94 0.012 155);
   --sidebar-accent-foreground: oklch(0.2 0.012 155);
   --sidebar-border: oklch(0.92 0.006 155);
-  --sidebar-ring: oklch(0.55 0.17 155);
+  --sidebar-ring: oklch(0.507 0.138 150.6); /* #007A38 */
 }
 
 .dark {
@@ -59,6 +68,15 @@
   --accent-foreground: oklch(0.96 0.01 155);
   --destructive: oklch(0.53 0.19 25);
   --destructive-foreground: oklch(0.99 0.02 230);
+  /* Dark keeps the previous translucent hover. */
+  --primary-hover: color-mix(in oklch, var(--primary) 80%, transparent);
+  --destructive-hover: color-mix(in oklch, var(--destructive) 80%, transparent);
+  /* Pass 1 subtle/status tokens (Dark). */
+  --primary-subtle: #072316;
+  --destructive-subtle: #24130f;
+  --warning: #fbbf24;
+  --warning-subtle: #2a280e;
+  --success-subtle: #0e2a1e;
   --border: oklch(0.23 0.015 155);
   --input: oklch(0.22 0.015 155);
   --ring: oklch(0.69 0.17 155);
@@ -94,6 +112,13 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-primary-hover: var(--primary-hover);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-destructive-subtle: var(--destructive-subtle);
+  --color-warning: var(--warning);
+  --color-warning-subtle: var(--warning-subtle);
+  --color-success-subtle: var(--success-subtle);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

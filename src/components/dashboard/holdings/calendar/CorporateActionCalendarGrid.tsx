@@ -163,7 +163,7 @@ export default function CorporateActionCalendarGrid({
                   {dividendCount > 0 && (
                     <span
                       className={cn(
-                        "inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-semibold tabular-nums sm:text-xs",
+                        "inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-xs font-semibold tabular-nums",
                         ACTION_TONE.dividend,
                       )}
                     >
@@ -174,7 +174,7 @@ export default function CorporateActionCalendarGrid({
                   {rupsCount > 0 && (
                     <span
                       className={cn(
-                        "inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-semibold tabular-nums sm:text-xs",
+                        "inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-xs font-semibold tabular-nums",
                         ACTION_TONE.rups,
                       )}
                     >
@@ -185,7 +185,7 @@ export default function CorporateActionCalendarGrid({
                   {rightIssueCount > 0 && (
                     <span
                       className={cn(
-                        "inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-[10px] font-semibold tabular-nums sm:text-xs",
+                        "inline-flex items-center gap-0.5 rounded px-1 py-0.5 text-xs font-semibold tabular-nums",
                         ACTION_TONE.right_issue,
                       )}
                     >

@@ -109,12 +109,12 @@ export function MessageComposer({
             className="min-h-10 max-h-[200px] resize-none rounded-none border-0 bg-transparent px-3 pt-2.5 pb-1 text-sm shadow-none focus-visible:ring-0 dark:bg-transparent"
           />
           <div className="flex items-center gap-2 px-2 pb-2">
-            <span className="hidden pl-1 text-[11px] text-muted-foreground sm:inline">
+            <span className="hidden pl-1 text-xs text-muted-foreground sm:inline">
               <b className="font-medium">Shift + Enter</b> for a new line
             </span>
             <span className="ml-auto flex items-center gap-2">
               {remaining < 500 && (
-                <span className={cn("text-[11px] tabular-nums text-muted-foreground", tooLong && "font-semibold text-destructive")}>
+                <span className={cn("text-xs tabular-nums text-muted-foreground", tooLong && "font-semibold text-destructive")}>
                   {remaining.toLocaleString()}
                 </span>
               )}

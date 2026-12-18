@@ -20,7 +20,8 @@ interface PasswordFormData {
 }
 
 interface SecurityTabProps {
-  onSubmit: (data: PasswordFormData) => Promise<void>;
+  /** Resolves `true` when the password was changed, `false` on failure. */
+  onSubmit: (data: PasswordFormData) => Promise<boolean>;
   loading: boolean;
 }
 
@@ -46,8 +47,11 @@ export default function SecurityTab({ onSubmit, loading }: SecurityTabProps) {
     if (data.new_password !== data.confirm_password) {
       return; // Let parent handle validation
     }
-    await onSubmit(data);
-    reset();
+    const success = await onSubmit(data);
+    // Keep the typed values on failure so the user can correct and retry.
+    if (success) {
+      reset();
+    }
   };
 
   return (

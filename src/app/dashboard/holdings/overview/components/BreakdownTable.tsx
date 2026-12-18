@@ -207,7 +207,7 @@ export function BreakdownTable({
                         />
                         <span className="truncate text-sm font-medium text-foreground">{row.name}</span>
                         {row.isNew && (
-                          <span className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-primary">
+                          <span className="rounded border border-primary/30 bg-primary/10 px-1.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-primary">
                             New
                           </span>
                         )}

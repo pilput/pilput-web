@@ -116,7 +116,7 @@ const AboutContent = ({ totalStories }: AboutContentProps) => {
                       <span className="block text-sm font-bold text-foreground">
                         {formatCount(totalStories)} stories
                       </span>
-                      <span className="block text-[11px] text-muted-foreground">
+                      <span className="block text-xs text-muted-foreground">
                         published on pilput
                       </span>
                     </span>

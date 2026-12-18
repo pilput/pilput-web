@@ -29,7 +29,7 @@ const PostItem = ({ post, showStats = true }: { post: Post; showStats?: boolean 
               <time dateTime={post.created_at || ""}>{formattedDate}</time>
             </div>
             {post.tags?.[0] && (
-              <Badge variant="secondary" className="h-5 rounded-md border border-primary/10 bg-primary/8 px-2 py-0 text-[10px] font-semibold text-primary hover:bg-primary/10">
+              <Badge variant="secondary" className="h-5 rounded-md border border-primary/10 bg-primary/8 px-2 py-0 text-xs font-semibold text-primary hover:bg-primary/10">
                 {post.tags[0].name}
               </Badge>
             )}
@@ -50,7 +50,7 @@ const PostItem = ({ post, showStats = true }: { post: Post; showStats?: boolean 
           <div className="flex items-center space-x-2">
             <Avatar className="h-5 w-5 border border-border/50">
               <AvatarImage src={getProfilePicture(post.user?.image || "")} alt={post.user?.username || "Author"} />
-              <AvatarFallback className="text-[10px]">
+              <AvatarFallback className="text-xs">
                 {post.user?.username ? post.user.username[0].toUpperCase() : "A"}
               </AvatarFallback>
             </Avatar>

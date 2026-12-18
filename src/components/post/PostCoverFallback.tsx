@@ -34,7 +34,7 @@ const PostCoverFallback = ({
         {(post.title || "U").trim().charAt(0).toUpperCase()}
       </span>
       {firstTag && (
-        <span className="absolute left-5 top-5 rounded-full bg-background px-3 py-1 text-[11px] font-bold tracking-wide text-foreground/80">
+        <span className="absolute left-5 top-5 rounded-full bg-background px-3 py-1 text-xs font-bold tracking-wide text-foreground/80">
           #{firstTag.name}
         </span>
       )}

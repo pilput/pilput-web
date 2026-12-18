@@ -295,7 +295,7 @@ function SidebarPanel({ onClose }: { onClose?: () => void }) {
           </Link>
         ) : (
           <Link href="/guilds" className="flex min-w-0 flex-1 items-center gap-2 font-semibold tracking-tight">
-            <span className="flex size-5 items-center justify-center rounded bg-foreground text-[11px] font-black text-background">
+            <span className="flex size-5 items-center justify-center rounded bg-foreground text-xs font-black text-background">
               g
             </span>
             guilds
@@ -642,7 +642,7 @@ function UserRow() {
               src={getProfilePicture(user.image)}
               alt=""
             />
-            <AvatarFallback className="rounded-md text-[10px] font-semibold">
+                <AvatarFallback className="rounded-md text-xs font-semibold">
               {(user.username?.[0] || "U").toUpperCase()}
             </AvatarFallback>
           </Avatar>

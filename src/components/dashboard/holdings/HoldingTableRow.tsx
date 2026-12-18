@@ -77,7 +77,7 @@ export default function HoldingTableRow({
       <TableCell className="px-2">
         <Badge
           variant="secondary"
-          className={`${getPlatformColor(holding.platform)} rounded-md border px-2 py-0.5 text-[11px] font-semibold`}
+          className={`${getPlatformColor(holding.platform)} rounded-md border px-2 py-0.5 text-xs font-semibold`}
         >
           {holding.platform}
         </Badge>
@@ -88,7 +88,7 @@ export default function HoldingTableRow({
             variant="secondary"
             className={cn(
               getHoldingTypeColor(holding.holding_type.name),
-              "rounded-md border px-2 py-0.5 text-[11px] font-medium",
+              "rounded-md border px-2 py-0.5 text-xs font-medium",
             )}
           >
             {holding.holding_type.name}

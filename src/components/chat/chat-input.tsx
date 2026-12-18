@@ -62,7 +62,7 @@ export function ChatInput({
           <div className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-3 px-1">
               {showModelPicker && <ModelPicker />}
-              <span className="hidden text-[11px] text-muted-foreground sm:inline">
+              <span className="hidden text-xs text-muted-foreground sm:inline">
                 Shift + Enter for a new line
               </span>
             </div>
@@ -88,7 +88,7 @@ export function ChatInput({
                       <Button
                         type="submit"
                         size="icon"
-                        className="h-10 w-10 shrink-0 rounded-lg bg-primary text-primary-foreground shadow-sm hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring transition-all disabled:bg-transparent disabled:text-muted-foreground"
+                        className="h-10 w-10 shrink-0 rounded-lg bg-primary text-primary-foreground shadow-sm hover:bg-primary-hover dark:hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring transition-all disabled:bg-transparent disabled:text-muted-foreground"
                         disabled={isDisabled || !message.trim()}
                       />
                     }

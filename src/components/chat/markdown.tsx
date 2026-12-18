@@ -242,7 +242,7 @@ export function Markdown({ content, className, isStreaming }: MarkdownProps) {
             return (
               <a
                 {...props}
-                className="text-primary underline underline-offset-4 hover:text-primary/80 transition-colors"
+                className="text-primary underline underline-offset-4 hover:text-primary-hover dark:hover:text-primary/80 transition-colors"
                 target="_blank"
                 rel="noopener noreferrer"
               >

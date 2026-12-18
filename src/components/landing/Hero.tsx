@@ -236,7 +236,7 @@ const Hero = () => {
                 <span className="h-2.5 w-2.5 rounded-full bg-red-500/70" />
                 <span className="h-2.5 w-2.5 rounded-full bg-yellow-500/70" />
                 <span className="h-2.5 w-2.5 rounded-full bg-green-500/70" />
-                <span className="ml-3 text-[10px] font-bold tracking-widest uppercase text-muted-foreground/80">
+                <span className="ml-3 text-xs font-bold tracking-widest uppercase text-muted-foreground dark:text-muted-foreground/80">
                   Pilput editor preview
                 </span>
               </div>
@@ -326,8 +326,8 @@ const Hero = () => {
 
                   <div className="relative space-y-5 p-6 sm:p-8 min-h-80 flex flex-col justify-between">
                     <div className="space-y-4">
-                      <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase font-bold tracking-wider text-muted-foreground">
-                        <span className="rounded bg-emerald-500/10 px-2 py-0.5 font-bold text-emerald-600 dark:text-emerald-400">
+                      <div className="flex flex-wrap items-center gap-2 text-xs uppercase font-bold tracking-wider text-muted-foreground">
+                        <span className="rounded bg-emerald-500/10 px-2 py-0.5 font-bold text-emerald-700 dark:text-emerald-400">
                           Saved
                         </span>
                         <span>{articlesData[selectedTag].readTime}</span>
@@ -397,7 +397,7 @@ const Hero = () => {
                             )}
                           >
                             {articlesData[selectedTag].highlight}
-                            <span aria-hidden="true" className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 hidden group-hover/hl:flex items-center gap-1.5 bg-card text-foreground border border-border rounded-lg px-2.5 py-1.5 z-30 whitespace-nowrap text-[11px] transition-all">
+                            <span aria-hidden="true" className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 hidden group-hover/hl:flex items-center gap-1.5 bg-card text-foreground border border-border rounded-lg px-2.5 py-1.5 z-30 whitespace-nowrap text-xs transition-all">
                               <span className="font-bold text-primary">
                                 Bold
                               </span>
@@ -425,7 +425,7 @@ const Hero = () => {
                       >
                         <div
                           className={cn(
-                            "border-l-2 border-primary pl-4 my-4 italic text-xs sm:text-sm text-muted-foreground/90 bg-muted/20 py-2.5 pr-2 rounded-r transition-all duration-300",
+                            "border-l-2 border-primary pl-4 my-4 italic text-xs sm:text-sm text-muted-foreground dark:text-muted-foreground/90 bg-muted/20 py-2.5 pr-2 rounded-r transition-all duration-300",
                             activeFormats.quote &&
                               "border-l-4 bg-primary/5 text-foreground scale-[1.01]"
                           )}
@@ -464,7 +464,7 @@ const Hero = () => {
                   </div>
                 </div>
                 <div className="border-t border-border/40 bg-muted/20 p-6 sm:p-8 lg:border-l lg:border-t-0 select-none">
-                  <div className="mb-5 text-[10px] font-bold uppercase tracking-widest text-muted-foreground/80">
+                  <div className="mb-5 text-xs font-bold uppercase tracking-widest text-muted-foreground dark:text-muted-foreground/80">
                     Publishing flow
                   </div>
                   <div className="space-y-4">

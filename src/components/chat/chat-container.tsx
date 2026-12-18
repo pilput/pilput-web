@@ -162,7 +162,7 @@ export function ChatContainer({ currentConversation }: ChatContainerProps) {
                 </div>
                 <div>
                   <p className="text-xs font-medium text-foreground">{label}</p>
-                  <p className="mt-0.5 text-[11px] leading-snug text-muted-foreground line-clamp-2">
+                  <p className="mt-0.5 text-xs leading-snug text-muted-foreground line-clamp-2">
                     {prompt}
                   </p>
                 </div>
@@ -198,7 +198,7 @@ export function ChatContainer({ currentConversation }: ChatContainerProps) {
           <h1 className="truncate text-sm font-semibold text-foreground">
             {currentChat?.title || "Conversation"}
           </h1>
-          <p className="truncate text-[11px] text-muted-foreground">
+          <p className="truncate text-xs text-muted-foreground">
             {isSending ? "AI is responding" : selectedModelName || "AI assistant"}
           </p>
         </div>

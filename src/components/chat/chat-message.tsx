@@ -105,7 +105,7 @@ export function ChatMessage({
             <div className="flex-1 min-w-0 space-y-1">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-semibold text-foreground">AI Assistant</span>
-                <span className="text-[11px] text-muted-foreground/60">
+                <span className="text-xs text-muted-foreground dark:text-muted-foreground/60">
                   {message.createdAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </span>
               </div>
@@ -195,7 +195,7 @@ export function ChatMessage({
           <div className="flex justify-end">
             <div className="max-w-[78%] space-y-1">
               <div className="flex items-center justify-end gap-2">
-                <span className="text-[11px] text-muted-foreground/60">
+                <span className="text-xs text-muted-foreground dark:text-muted-foreground/60">
                   {message.createdAt.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
                 </span>
                 <span className="text-xs font-semibold text-foreground">You</span>
@@ -229,7 +229,7 @@ export function ChatMessage({
                     <Button size="sm" variant="ghost" onClick={handleCancel} className="h-7 text-xs">
                       Cancel
                     </Button>
-                    <Button size="sm" onClick={handleSave} className="h-7 text-xs bg-primary text-primary-foreground hover:bg-primary/90">
+                    <Button size="sm" onClick={handleSave} className="h-7 text-xs bg-primary text-primary-foreground hover:bg-primary-hover dark:hover:bg-primary/90">
                       Save
                     </Button>
                   </div>

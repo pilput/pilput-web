@@ -31,7 +31,7 @@ function MemberRow({ member }: { member: GuildMember }) {
     <>
       <Avatar className="h-10 w-10 border border-border">
         <AvatarImage src={getProfilePicture(member.user?.image || "")} alt="" />
-        <AvatarFallback className="text-[10px] font-bold">
+        <AvatarFallback className="text-xs font-bold">
           {(username || "?").slice(0, 2).toUpperCase()}
         </AvatarFallback>
       </Avatar>
@@ -80,7 +80,7 @@ function MemberGroup({ title, members }: { title: string; members: GuildMember[]
   if (members.length === 0) return null;
   return (
     <div className="space-y-1.5">
-      <p className="px-2.5 text-[11px] font-medium text-muted-foreground">
+      <p className="px-2.5 text-xs font-medium text-muted-foreground">
         {title} — {members.length}
       </p>
       <ul className="grid gap-1 sm:grid-cols-2">

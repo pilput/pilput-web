@@ -141,7 +141,7 @@ const Features = () => {
                       </div>
                       <Badge
                         variant="outline"
-                        className="rounded-full border-primary/20 text-[10px] uppercase tracking-widest font-bold bg-background/80 px-2.5 py-0.5"
+                        className="rounded-full border-primary/20 text-xs uppercase tracking-widest font-bold bg-background/80 px-2.5 py-0.5"
                       >
                         {feature.stats}
                       </Badge>

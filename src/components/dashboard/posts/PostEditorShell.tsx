@@ -195,7 +195,7 @@ export function PostEditorShell({
             <span className="hidden md:inline">Generate with AI</span>
             <span className="sr-only md:hidden">Generate with AI</span>
             {!canGenerate && (
-              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
+              <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-1.5 py-0.5 text-xs font-bold uppercase tracking-wide text-amber-700 dark:text-amber-300">
                 <Crown className="size-3" aria-hidden />
                 <span className="hidden sm:inline">Premium</span>
               </span>
@@ -258,7 +258,7 @@ export function PostEditorShell({
                   el.style.height = `${el.scrollHeight}px`;
                 }
               }}
-              className="mb-1 w-full resize-none rounded-md border-none bg-transparent text-3xl font-extrabold leading-tight tracking-tight text-foreground outline-none placeholder:text-muted-foreground/70 focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-4xl md:text-5xl"
+              className="mb-1 w-full resize-none rounded-md border-none bg-transparent text-3xl font-extrabold leading-tight tracking-tight text-foreground outline-none placeholder:text-muted-foreground dark:placeholder:text-muted-foreground/70 focus-visible:ring-3 focus-visible:ring-ring/50 sm:text-4xl md:text-5xl"
               value={post.title}
               placeholder="Enter your title…"
               maxLength={MAX_TITLE_LENGTH}

@@ -23,7 +23,6 @@ import { apiClient } from "@/utils/fetch";
 import { toast } from "sonner";
 import { getToken } from "@/utils/Auth";
 import type { Post } from "@/types/post";
-import PostCommentsDialog from "@/components/post/dashboard/PostCommentsDialog";
 
 const ActionComponent = ({
   post,
@@ -32,7 +31,6 @@ const ActionComponent = ({
   post: Post;
   refetchPosts: () => void;
 }) => {
-  const [showCommentsDialog, setShowCommentsDialog] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -127,12 +125,17 @@ const ActionComponent = ({
             {post.published ? <span>Unpublish</span> : <span>Publish</span>}
           </DropdownMenuItem>
           <DropdownMenuItem
-            className="cursor-pointer"
-            onClick={() => setShowCommentsDialog(true)}
-          >
-            <MessageSquare className="size-4" aria-hidden />
-            <span>Comments</span>
-          </DropdownMenuItem>
+            disabled={!post.slug}
+            render={
+              <Link
+                href={post.slug ? `/dashboard/comments?post=${encodeURIComponent(post.slug)}` : "/dashboard/comments"}
+                className="flex cursor-pointer items-center"
+              >
+                <MessageSquare className="size-4" aria-hidden />
+                <span>Manage comments</span>
+              </Link>
+            }
+          />
           <DropdownMenuSeparator />
           <DropdownMenuItem
             variant="destructive"
@@ -175,12 +178,6 @@ const ActionComponent = ({
           </DialogFooter>
         </DialogContent>
       </Dialog>
-
-      <PostCommentsDialog
-        post={post}
-        open={showCommentsDialog}
-        onOpenChange={setShowCommentsDialog}
-      />
     </>
   );
 };

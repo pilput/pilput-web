@@ -104,7 +104,7 @@ const PostList = ({ post }: { post: Post }) => {
             </motion.h2>
           </Link>
 
-          <p className="text-xs sm:text-sm text-muted-foreground/90 leading-relaxed line-clamp-3">
+          <p className="text-xs sm:text-sm text-muted-foreground dark:text-muted-foreground/90 leading-relaxed line-clamp-3">
             {plaintext.slice(0, 150)}
             {plaintext.length > 150 ? "..." : ""}
           </p>
@@ -123,7 +123,7 @@ const PostList = ({ post }: { post: Post }) => {
               >
                 <Link
                   href={`/tags/${encodeURIComponent(tag.name)}`}
-                  className="inline-flex items-center px-3 py-1 text-[11px] font-bold tracking-wide text-primary bg-primary/5 rounded-full border border-primary/20 hover:bg-primary/10 hover:border-primary/30 transition-all duration-200"
+                  className="inline-flex items-center px-3 py-1 text-xs font-bold tracking-wide text-primary bg-primary/5 rounded-full border border-primary/20 hover:bg-primary/10 hover:border-primary/30 transition-all duration-200"
                 >
                   #{tag.name}
                 </Link>
