@@ -1,8 +1,7 @@
-import type { MetadataRoute } from "next";
+import { serveSitemap, SITEMAP_REVALIDATE_SECONDS, type SitemapEntry } from "@/lib/sitemap";
 import { Config } from "@/utils/getConfig";
 
 // Constants
-const SITEMAP_REVALIDATE_SECONDS = 3600; // 1 hour
 const GUILD_CHANGE_FREQUENCY = "weekly" as const;
 const GUILD_PRIORITY = 0.6;
 
@@ -36,31 +35,32 @@ async function fetchGuildSlugs(): Promise<GuildSitemapItem[]> {
     { next: { revalidate: SITEMAP_REVALIDATE_SECONDS } },
   );
   if (!response.ok) {
-    console.error(`Guilds sitemap fetch failed with status: ${response.status}`);
-    return [];
+    throw new Error(`Guilds sitemap fetch failed with status: ${response.status}`);
   }
   const body: GuildsResponse = await response.json();
-  return Array.isArray(body.data) ? body.data : [];
+  if (!Array.isArray(body.data)) {
+    throw new Error("Unexpected guilds sitemap response");
+  }
+  return body.data;
 }
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  try {
-    const guilds = await fetchGuildSlugs();
+async function buildSitemap(): Promise<SitemapEntry[]> {
+  const guilds = await fetchGuildSlugs();
 
-    return guilds
-      .filter((guild): guild is GuildSitemapItem => Boolean(guild.slug))
-      .map((guild) => ({
-        url: `${Config.mainbaseurl}/guilds/${encodeURIComponent(guild.slug)}`,
-        lastModified: guild.updated_at
-          ? new Date(guild.updated_at)
-          : guild.created_at
-            ? new Date(guild.created_at)
-            : new Date(),
-        changeFrequency: GUILD_CHANGE_FREQUENCY,
-        priority: GUILD_PRIORITY,
-      }));
-  } catch (error) {
-    console.error("Error generating guilds sitemap:", error);
-    return [];
-  }
+  return guilds
+    .filter((guild): guild is GuildSitemapItem => Boolean(guild.slug))
+    .map((guild) => ({
+      url: `${Config.mainbaseurl}/guilds/${encodeURIComponent(guild.slug)}`,
+      lastModified: guild.updated_at
+        ? new Date(guild.updated_at)
+        : guild.created_at
+          ? new Date(guild.created_at)
+          : new Date(),
+      changeFrequency: GUILD_CHANGE_FREQUENCY,
+      priority: GUILD_PRIORITY,
+    }));
+}
+
+export async function GET() {
+  return serveSitemap("guilds", buildSitemap);
 }
